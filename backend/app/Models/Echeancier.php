@@ -13,20 +13,35 @@ class Echeancier extends Model
 
     protected $fillable = [
         'etudiant_id',
+        'formation_id',
+        'niveau_id',
         'frais_scolarite_id',
         'date_creation',
         'montant_total',
+        'annee_scolaire',
+        'details_frais',
         'statut',
     ];
 
     protected $casts = [
         'date_creation' => 'date',
         'montant_total' => 'decimal:2',
+        'details_frais' => 'array',
     ];
 
     public function etudiant()
     {
         return $this->belongsTo(Etudiant::class, 'etudiant_id');
+    }
+
+    public function formation()
+    {
+        return $this->belongsTo(Formation::class, 'formation_id');
+    }
+
+    public function niveau()
+    {
+        return $this->belongsTo(Niveau::class, 'niveau_id');
     }
 
     public function fraisScolarite()
@@ -59,3 +74,4 @@ class Echeancier extends Model
         $this->save();
     }
 }
+

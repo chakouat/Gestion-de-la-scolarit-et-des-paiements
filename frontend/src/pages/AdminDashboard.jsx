@@ -1,120 +1,160 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import HeaderControls from '../components/HeaderControls'
-import { LogOut, Users, Receipt, Calendar, Bell, CheckCircle } from 'lucide-react'
-import appLogo from '../assets/logo.png'
+import Sidebar from '../components/admin/Sidebar'
+import DashboardOverview from '../components/admin/DashboardOverview'
+import StudentsManagement from '../components/admin/StudentsManagement'
+import FormationsNiveauxManagement from '../components/admin/FormationsNiveauxManagement'
+import FeesManagement from '../components/admin/FeesManagement'
+import SchedulesManagement from '../components/admin/SchedulesManagement'
+import InstallmentsManagement from '../components/admin/InstallmentsManagement'
+import PaymentsManagement from '../components/admin/PaymentsManagement'
+import ReceiptsManagement from '../components/admin/ReceiptsManagement'
+import RemindersManagement from '../components/admin/RemindersManagement'
+import AccountsManagement from '../components/admin/AccountsManagement'
+import ReportsManagement from '../components/admin/ReportsManagement'
+import SettingsManagement from '../components/admin/SettingsManagement'
+import { PanelLeft } from 'lucide-react'
 
 export default function AdminDashboard() {
   const { user, logout } = useAuth()
-  const { t } = useLanguage()
+  const { isRTL } = useLanguage()
+
+  const [activeTab, setActiveTab] = useState('dashboard')
+  const [collapsed, setCollapsed] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  // Navigation payload for jumping directly into sub-actions
+  // (e.g. from Installments table directly to Payments modal with prefilled data)
+  const [navPayload, setNavPayload] = useState(null)
+
+  const handleNavigate = (tab, payload = null) => {
+    setNavPayload(payload)
+    setActiveTab(tab)
+    setMobileOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   return (
-    <div className="min-h-screen bg-neutral-100 text-neutral-900 dark:bg-[#0a0a0a] dark:text-neutral-100 p-6 flex flex-col items-center transition-colors duration-200">
-      <div className="w-full max-w-5xl space-y-6">
-        {/* Barre supérieure Admin */}
-        <header className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm backdrop-blur-sm">
-          <div className="flex items-center gap-3.5">
-            <div className="h-10 w-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center p-1.5">
-              <img src={appLogo} alt="Logo" className="h-full w-auto object-contain" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-base tracking-tight text-neutral-900 dark:text-white">{t('app_name')}</span>
-                <span className="text-neutral-400 dark:text-neutral-600">•</span>
-                <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-200">{t('admin_space')}</span>
-              </div>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                {user?.nom_complet} ({user?.email})
-              </p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-neutral-100 dark:bg-[#0a0a0a] text-neutral-900 dark:text-neutral-100 flex transition-colors duration-200 antialiased">
+      {/* Mobile Backdrop */}
+      {mobileOpen && (
+        <div
+          onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 bg-black/60 z-30 lg:hidden backdrop-blur-xs"
+        />
+      )}
 
-          <div className="flex items-center gap-3">
+      {/* Sidebar (Desktop and Mobile) */}
+      <div className={`
+        fixed top-0 bottom-0 z-40 transition-transform duration-200 ease-in-out
+        ${isRTL ? 'right-0' : 'left-0'}
+        ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+      `}>
+        <Sidebar
+          activeTab={activeTab}
+          setActiveTab={(tab) => handleNavigate(tab)}
+          collapsed={collapsed}
+          user={user}
+          onLogout={logout}
+        />
+      </div>
+
+      {/* Main Container */}
+      <div className={`
+        flex-1 flex flex-col min-w-0 transition-all duration-200
+        ${isRTL
+          ? collapsed ? 'lg:mr-18' : 'lg:mr-64'
+          : collapsed ? 'lg:ml-18' : 'lg:ml-64'
+        }
+      `}>
+        {/* Top Header : Compact, fin et non-sticky */}
+        <header className="h-11 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0a0a0a] px-3 sm:px-4 flex items-center justify-between">
+          {/* Bouton de repli/ouverture de la sidebar avec l'icône PanelLeft réduite */}
+          <button
+            type="button"
+            onClick={() => {
+              if (window.innerWidth < 1024) {
+                setMobileOpen(!mobileOpen)
+              } else {
+                setCollapsed(!collapsed)
+              }
+            }}
+            title={collapsed ? 'Agrandir la sidebar' : 'Réduire la sidebar'}
+            className="p-1.5 rounded-lg text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 transition cursor-pointer"
+          >
+            <PanelLeft className="w-4 h-4" />
+          </button>
+
+          {/* Droite : Globe (Langue) + Thème (Clair/Sombre) */}
+          <div className="flex items-center gap-2">
             <HeaderControls />
-            <button
-              onClick={logout}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>{t('logout')}</span>
-            </button>
           </div>
         </header>
 
-        {/* Grille des 4 modules métier UML */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/40 p-5 space-y-3 shadow-sm hover:border-neutral-400 dark:hover:border-neutral-700 transition">
-            <div className="flex items-center justify-between">
-              <div className="p-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200">
-                <Users className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                <CheckCircle className="w-3.5 h-3.5" /> {t('ready')}
-              </span>
-            </div>
-            <div>
-              <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">{t('students_mgmt')}</h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">{t('students_desc')}</p>
-            </div>
-          </div>
+        {/* Main Content Area */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          {activeTab === 'dashboard' && (
+            <DashboardOverview
+              onNavigateTab={(tab) => handleNavigate(tab)}
+            />
+          )}
 
-          <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/40 p-5 space-y-3 shadow-sm hover:border-neutral-400 dark:hover:border-neutral-700 transition">
-            <div className="flex items-center justify-between">
-              <div className="p-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200">
-                <Receipt className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                <CheckCircle className="w-3.5 h-3.5" /> {t('ready')}
-              </span>
-            </div>
-            <div>
-              <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">{t('fees_mgmt')}</h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">{t('fees_desc')}</p>
-            </div>
-          </div>
+          {activeTab === 'students' && (
+            <StudentsManagement
+              initialOpenModal={navPayload?.openCreateModal}
+              onNavigate={(tab, payload) => handleNavigate(tab, payload)}
+            />
+          )}
 
-          <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/40 p-5 space-y-3 shadow-sm hover:border-neutral-400 dark:hover:border-neutral-700 transition">
-            <div className="flex items-center justify-between">
-              <div className="p-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200">
-                <Calendar className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                <CheckCircle className="w-3.5 h-3.5" /> {t('ready')}
-              </span>
-            </div>
-            <div>
-              <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">{t('schedules_mgmt')}</h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">{t('schedules_desc')}</p>
-            </div>
-          </div>
+          {activeTab === 'formations_niveaux' && (
+            <FormationsNiveauxManagement />
+          )}
 
-          <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/40 p-5 space-y-3 shadow-sm hover:border-neutral-400 dark:hover:border-neutral-700 transition">
-            <div className="flex items-center justify-between">
-              <div className="p-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200">
-                <Bell className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                <CheckCircle className="w-3.5 h-3.5" /> {t('ready')}
-              </span>
-            </div>
-            <div>
-              <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">{t('reminders_mgmt')}</h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">{t('reminders_desc')}</p>
-            </div>
-          </div>
-        </div>
+          {activeTab === 'fees' && (
+            <FeesManagement />
+          )}
 
-        {/* Note informative de session sécurisée */}
-        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800/80 bg-white dark:bg-neutral-950 p-5 shadow-sm text-xs text-neutral-600 dark:text-neutral-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>{t('session_status')} : <strong>Actif ({user?.role})</strong></span>
-          </div>
-          <span className="text-neutral-400 dark:text-neutral-600 text-[11px] font-mono">
-            ID: {user?.id} • Role: {user?.role}
-          </span>
-        </div>
+          {activeTab === 'schedules' && (
+            <SchedulesManagement
+              initialStudentId={navPayload?.studentId}
+            />
+          )}
+
+          {activeTab === 'installments' && (
+            <InstallmentsManagement
+              onPayInstallment={(installment) => handleNavigate('payments', { openCreateModal: true, installment })}
+            />
+          )}
+
+          {activeTab === 'payments' && (
+            <PaymentsManagement
+              preselectedInstallment={navPayload?.installment}
+              initialOpenModal={navPayload?.openCreateModal}
+            />
+          )}
+
+          {activeTab === 'receipts' && (
+            <ReceiptsManagement />
+          )}
+
+          {activeTab === 'reminders' && (
+            <RemindersManagement />
+          )}
+
+          {activeTab === 'accounts' && (
+            <AccountsManagement />
+          )}
+
+          {activeTab === 'reports' && (
+            <ReportsManagement />
+          )}
+
+          {activeTab === 'settings' && (
+            <SettingsManagement />
+          )}
+        </main>
       </div>
     </div>
   )

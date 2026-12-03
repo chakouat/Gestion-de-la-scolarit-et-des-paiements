@@ -1,14 +1,50 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { ThemeProvider } from './context/ThemeContext'
 import { LanguageProvider, useLanguage } from './context/LanguageContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { ToastProvider } from './context/ToastContext'
 import LoginPage from './pages/LoginPage'
 import AdminDashboard from './pages/AdminDashboard'
 import StudentDashboard from './pages/StudentDashboard'
+import ActivateAccountPage from './pages/ActivateAccountPage'
 
 function MainContent() {
   const { user, loading, isAuthenticated, isAdmin, isStudent } = useAuth()
   const { t } = useLanguage()
+
+  // Detection of activation URL
+  const [activationToken, setActivationToken] = useState(null)
+
+  useEffect(() => {
+    // 1. Check pathname: /activate/TOKEN
+    const pathname = window.location.pathname
+    if (pathname.includes('/activate/')) {
+      const parts = pathname.split('/activate/')
+      if (parts[1]) {
+        setActivationToken(parts[1].split('/')[0])
+        return
+      }
+    }
+
+    // 2. Check query params: ?token=TOKEN or ?activation_token=TOKEN
+    const searchParams = new URLSearchParams(window.location.search)
+    const queryToken = searchParams.get('activation_token') || searchParams.get('token')
+    if (queryToken && (pathname.includes('activate') || searchParams.has('activation_token'))) {
+      setActivationToken(queryToken)
+      return
+    }
+
+    // 3. Check hash: #activate/TOKEN
+    const hash = window.location.hash
+    if (hash.startsWith('#activate/')) {
+      setActivationToken(hash.replace('#activate/', ''))
+    }
+  }, [])
+
+  // If on activation screen
+  if (activationToken) {
+    return <ActivateAccountPage token={activationToken} />
+  }
 
   if (loading) {
     return (
@@ -19,7 +55,7 @@ function MainContent() {
     )
   }
 
-  // 1. Si non authentifié -> Afficher la page de connexion inspirée de la photo
+  // 1. Si non authentifié -> Afficher la page de connexion
   if (!isAuthenticated) {
     return <LoginPage />
   }
@@ -46,7 +82,9 @@ export default function App() {
     <ThemeProvider>
       <LanguageProvider>
         <AuthProvider>
-          <MainContent />
+          <ToastProvider>
+            <MainContent />
+          </ToastProvider>
         </AuthProvider>
       </LanguageProvider>
     </ThemeProvider>

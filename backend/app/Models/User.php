@@ -17,13 +17,19 @@ class User extends Authenticatable
         'nom',
         'prenom',
         'email',
+        'telephone',
         'password',
         'role',
+        'is_active',
+        'must_change_password',
+        'activation_token',
+        'activation_expires_at',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'activation_token',
     ];
 
     protected $appends = [
@@ -35,6 +41,9 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
+            'must_change_password' => 'boolean',
+            'activation_expires_at' => 'datetime',
         ];
     }
 

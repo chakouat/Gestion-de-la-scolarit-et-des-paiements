@@ -42,6 +42,47 @@ const translations = {
     ready: 'Prêt',
     session_status: 'Statut de la session sécurisée (Sanctum)',
     err_network: 'Impossible de joindre le serveur. Vérifiez que le backend est allumé.',
+
+    // Navigation Phase 4
+    nav_dashboard: 'Aperçu',
+    nav_students: 'Étudiants',
+    nav_formations_niveaux: 'Formations & Niveaux',
+    nav_fees: 'Frais',
+    nav_schedules: 'Échéanciers',
+    nav_payments: 'Paiements',
+    nav_receipts: 'Reçus',
+    nav_reminders: 'Relances',
+    nav_installments: 'Échéances',
+    nav_reports: 'Rapports & Statistiques',
+    nav_settings: 'Mon profil',
+    record_payment: 'Ajouter un paiement',
+
+    // KPIs & Common actions
+    all: 'Tous',
+    search: 'Rechercher...',
+    filter: 'Filtrer',
+    loading: 'Chargement...',
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+    close: 'Fermer',
+    delete: 'Supprimer',
+    edit: 'Modifier',
+    details: 'Détails',
+    add: 'Ajouter',
+    print: 'Imprimer',
+    export: 'Exporter',
+    total_students: 'Total Étudiants',
+    active_students: 'Étudiants Actifs',
+    total_fees: 'Total Frais de Scolarité',
+    total_collected: 'Total Paiements Encaissés',
+    remaining_due: 'Montant Restant à Payer',
+    pending_installments: 'Échéances en Attente',
+    overdue_installments: 'Échéances en Retard',
+    paid_installments: 'Échéances Payées',
+    payments_count: 'Paiements Effectués',
+    status_paye: 'Payé',
+    status_en_attente: 'En attente',
+    status_en_retard: 'En retard',
   },
   en: {
     app_name: 'Nexoria',
@@ -84,6 +125,47 @@ const translations = {
     ready: 'Ready',
     session_status: 'Secure session status (Sanctum)',
     err_network: 'Cannot connect to server. Please ensure backend is running.',
+
+    // Navigation Phase 4
+    nav_dashboard: 'Overview',
+    nav_students: 'Students',
+    nav_formations_niveaux: 'Programs & Levels',
+    nav_fees: 'Fees',
+    nav_schedules: 'Schedules',
+    nav_payments: 'Payments',
+    nav_receipts: 'Receipts',
+    nav_reminders: 'Reminders',
+    nav_installments: 'Installments',
+    nav_reports: 'Reports & Analytics',
+    nav_settings: 'My profile',
+    record_payment: 'Add Payment',
+
+    // KPIs & Common actions
+    all: 'All',
+    search: 'Search...',
+    filter: 'Filter',
+    loading: 'Loading...',
+    save: 'Save',
+    cancel: 'Cancel',
+    close: 'Close',
+    delete: 'Delete',
+    edit: 'Edit',
+    details: 'Details',
+    add: 'Add',
+    print: 'Print',
+    export: 'Export',
+    total_students: 'Total Students',
+    active_students: 'Active Students',
+    total_fees: 'Total Tuition Fees',
+    total_collected: 'Total Payments Collected',
+    remaining_due: 'Remaining Balance',
+    pending_installments: 'Pending Installments',
+    overdue_installments: 'Overdue Installments',
+    paid_installments: 'Paid Installments',
+    payments_count: 'Completed Payments',
+    status_paye: 'Paid',
+    status_en_attente: 'Pending',
+    status_en_retard: 'Overdue',
   },
   ar: {
     app_name: 'Nexoria',
@@ -126,6 +208,47 @@ const translations = {
     ready: 'جاهز',
     session_status: 'حالة الجلسة المؤمنة (Sanctum)',
     err_network: 'تعذر الاتصال بالخادم. يرجى التأكد من تشغيل الباك إند.',
+
+    // Navigation Phase 4
+    nav_dashboard: 'نظرة عامة',
+    nav_students: 'الطلبة',
+    nav_formations_niveaux: 'التكوينات والمستويات',
+    nav_fees: 'الرسوم',
+    nav_schedules: 'الجداول',
+    nav_payments: 'الأداءات',
+    nav_receipts: 'الوصولات',
+    nav_reminders: 'التذكيرات',
+    nav_installments: 'الأقساط',
+    nav_reports: 'التقارير والإحصائيات',
+    nav_settings: 'ملفي الشخصي',
+    record_payment: 'إضافة دفعة',
+
+    // KPIs & Common actions
+    all: 'الكل',
+    search: 'بحث...',
+    filter: 'تصفية',
+    loading: 'جاري التحميل...',
+    save: 'حفظ',
+    cancel: 'إلغاء',
+    close: 'إغلاق',
+    delete: 'حذف',
+    edit: 'تعديل',
+    details: 'تفاصيل',
+    add: 'إضافة',
+    print: 'طباعة',
+    export: 'تصدير',
+    total_students: 'إجمالي الطلبة',
+    active_students: 'الطلبة النشطون',
+    total_fees: 'مجموع الرسوم الدراسية',
+    total_collected: 'مجموع المبالغ المحصلة',
+    remaining_due: 'المبلغ المتبقي للتحصيل',
+    pending_installments: 'أقساط قيد الانتظار',
+    overdue_installments: 'أقساط متأخرة',
+    paid_installments: 'أقساط مؤداة',
+    payments_count: 'عدد الدفعات المسجلة',
+    status_paye: 'مؤدى',
+    status_en_attente: 'قيد الانتظار',
+    status_en_retard: 'متأخر',
   },
 }
 
@@ -149,20 +272,26 @@ export function LanguageProvider({ children }) {
   }, [language])
 
   const t = (key) => {
-    return translations[language]?.[key] || translations.fr[key] || key
+    return translations[language]?.[key] || translations.fr?.[key] || key
+  }
+
+  const switchLanguage = (lang) => {
+    if (translations[lang]) {
+      setLanguage(lang)
+    }
   }
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t, isRTL: language === 'ar' }}>
+    <LanguageContext.Provider value={{ language, switchLanguage, t }}>
       {children}
     </LanguageContext.Provider>
   )
 }
 
 export function useLanguage() {
-  const context = useContext(LanguageContext)
-  if (!context) {
-    throw new Error('useLanguage doit être utilisé à l\'intérieur de LanguageProvider')
+  const ctx = useContext(LanguageContext)
+  if (!ctx) {
+    throw new Error('useLanguage must be used within LanguageProvider')
   }
-  return context
+  return ctx
 }

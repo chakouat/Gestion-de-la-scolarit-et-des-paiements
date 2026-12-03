@@ -43,6 +43,10 @@ export function AuthProvider({ children }) {
     return loggedUser
   }
 
+  const updateUser = (updatedUser) => {
+    setUser(updatedUser)
+  }
+
   const logout = async () => {
     try {
       await api.post('/logout')
@@ -66,6 +70,7 @@ export function AuthProvider({ children }) {
         isStudent: user?.role === 'etudiant',
         login,
         logout,
+        updateUser,
       }}
     >
       {children}

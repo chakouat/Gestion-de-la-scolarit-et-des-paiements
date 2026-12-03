@@ -46,7 +46,7 @@ class Echeance extends Model
 
     public function getResteAPayerAttribute(): float
     {
-        return max(0.00, (float) ($this->montant - $this->montant_paye));
+        return max(0.00, round((float)$this->montant - (float)$this->montant_paye, 2));
     }
 
     public function calculerReste(): float
@@ -56,7 +56,18 @@ class Echeance extends Model
 
     public function verifierRetard(): bool
     {
-        return $this->statut !== 'Payé' && $this->date_limite < now()->startOfDay();
+        return !in_array(strtolower($this->statut), ['payé', 'paye']) && $this->date_limite < now()->startOfDay();
+    }
+
+    public function mettreAJourStatut(): void
+    {
+        if ($this->montant_paye >= $this->montant) {
+            $this->statut = 'Payé';
+        } elseif ($this->date_limite < now()->startOfDay()) {
+            $this->statut = 'En retard';
+        } else {
+            $this->statut = 'En attente';
+        }
+        $this->save();
     }
 }
-

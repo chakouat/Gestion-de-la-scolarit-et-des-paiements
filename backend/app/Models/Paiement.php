@@ -18,6 +18,8 @@ class Paiement extends Model
         'montant',
         'reference',
         'statut',
+        'mode_paiement',
+        'note',
     ];
 
     protected $casts = [
@@ -40,4 +42,3 @@ class Paiement extends Model
         return $this->hasOne(Recu::class, 'paiement_id');
     }
 }
-
