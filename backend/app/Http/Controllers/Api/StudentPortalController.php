@@ -13,7 +13,7 @@ class StudentPortalController extends Controller
      */
     public function profile(Request $request): JsonResponse
     {
-        $user = $request->user()->load('etudiant');
+        $user = $request->user()->load(['etudiant.formation', 'etudiant.niveauRelation']);
         $etudiant = $user->etudiant;
 
         if (!$etudiant) {
@@ -32,16 +32,19 @@ class StudentPortalController extends Controller
                     'prenom' => $user->prenom,
                     'nom_complet' => $user->nom_complet,
                     'email' => $user->email,
+                    'telephone' => $user->telephone,
                     'role' => $user->role,
                 ],
                 'etudiant' => [
                     'id' => $etudiant->id,
                     'numero_etudiant' => $etudiant->numero_etudiant,
-                    'filiere' => $etudiant->filiere,
-                    'niveau' => $etudiant->niveau,
+                    'filiere' => $etudiant->formation?->nom ?? $etudiant->filiere,
+                    'niveau' => $etudiant->niveauRelation?->nom ?? $etudiant->niveau,
+                    'formation' => $etudiant->formation?->nom ?? $etudiant->filiere,
+                    'annee_scolaire' => $etudiant->annee_scolaire ?? '2026-2027',
                     'date_naissance' => $etudiant->date_naissance?->format('Y-m-d'),
                     'sexe' => $etudiant->sexe,
-                    'telephone' => $etudiant->telephone,
+                    'telephone' => $etudiant->telephone ?? $user->telephone,
                     'adresse' => $etudiant->adresse,
                     'statut' => $etudiant->statut,
                 ],
@@ -64,8 +67,13 @@ class StudentPortalController extends Controller
         }
 
         $etudiant->load([
+            'formation',
+            'niveauRelation',
+            'echeanciers.formation',
+            'echeanciers.niveau',
             'echeanciers.fraisScolarite',
             'echeanciers.echeances.paiements.recu',
+            'echeanciers.echeances.relances',
             'paiements.echeance',
             'paiements.recu',
         ]);
@@ -84,6 +92,13 @@ class StudentPortalController extends Controller
         return response()->json([
             'status' => 'success',
             'data' => [
+                'etudiant_info' => [
+                    'numero_etudiant' => $etudiant->numero_etudiant,
+                    'formation' => $etudiant->formation?->nom ?? $etudiant->filiere,
+                    'niveau' => $etudiant->niveauRelation?->nom ?? $etudiant->niveau,
+                    'annee_scolaire' => $etudiant->annee_scolaire ?? '2026-2027',
+                    'statut' => $etudiant->statut,
+                ],
                 'synthese' => [
                     'total_frais' => $totalFrais,
                     'total_paye' => $totalPaye,
@@ -98,10 +113,13 @@ class StudentPortalController extends Controller
                     return [
                         'id' => $ech->id,
                         'libelle' => $ech->fraisScolarite?->libelle ?? 'Frais de scolarité',
+                        'formation' => $ech->formation?->nom,
+                        'niveau' => $ech->niveau?->nom,
+                        'annee_scolaire' => $ech->annee_scolaire,
                         'montant_total' => (float) $ech->montant_total,
                         'statut' => $ech->statut,
                         'date_creation' => $ech->date_creation?->format('Y-m-d'),
-                        'echeances' => $ech->echeances->map(function ($e) {
+                        'echeances' => $ech->echeances->sortBy('date_limite')->values()->map(function ($e) {
                             return [
                                 'id' => $e->id,
                                 'date_limite' => $e->date_limite?->format('Y-m-d'),
@@ -112,6 +130,16 @@ class StudentPortalController extends Controller
                                 'is_late' => $e->verifierRetard(),
                             ];
                         }),
+                    ];
+                }),
+                'relances' => $toutesEcheances->flatMap->relances->sortByDesc('date_envoi')->values()->map(function ($r) {
+                    return [
+                        'id' => $r->id,
+                        'echeance_id' => $r->echeance_id,
+                        'date_envoi' => $r->date_envoi?->format('Y-m-d H:i'),
+                        'message' => $r->message,
+                        'canal' => $r->canal,
+                        'statut' => $r->statut,
                     ];
                 }),
                 'paiements_recents' => $etudiant->paiements()->latest('date_paiement')->take(5)->get()->map(function ($p) {

@@ -12,9 +12,7 @@ import {
   CreditCard,
   Calendar,
   ArrowRight,
-  ShieldAlert,
   ChevronRight,
-  CheckCircle2,
   GraduationCap,
   Plus,
   RefreshCw,
@@ -26,7 +24,7 @@ export default function DashboardOverview({ data: initialData, loading: initialL
   const [loading, setLoading] = useState(initialLoading ?? !initialData)
   const [error, setError] = useState(null)
 
-  const handleNav = onNavigateTab || onNavigate || (() => {})
+  const handleNav = onNavigateTab || onNavigate || (() => { })
 
   const fetchOverview = async () => {
     setLoading(true)
@@ -340,245 +338,57 @@ export default function DashboardOverview({ data: initialData, loading: initialL
         </div>
       </div>
 
-      {/* 2.6 & 2.7 — Deux Colonnes : Prochaines Échéances & Alertes Financières */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* 2.6 — Prochaines Échéances */}
-        <div className="p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-blue-500" />
-              <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
-                Prochaines échéances à payer
-              </h3>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleNav('installments')}
-              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
-            >
-              Voir tout <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+      {/* 2.6 — Prochaines Échéances à payer */}
+      <div className="p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-blue-500" />
+            <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
+              Prochaines échéances à payer
+            </h3>
           </div>
-
-          <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
-            {prochaines_echeances.length === 0 ? (
-              <p className="text-xs text-neutral-500 py-6 text-center">Aucune échéance en attente.</p>
-            ) : (
-              prochaines_echeances.map((ech) => (
-                <div key={ech.id} className="py-3 flex items-center justify-between gap-3 text-xs">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-neutral-900 dark:text-white truncate">
-                      {ech.etudiant_nom}
-                    </p>
-                    <p className="text-[11px] text-neutral-500">
-                      {ech.numero_etudiant} • Date limite : {ech.date_limite}
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p className="font-bold text-neutral-900 dark:text-white">
-                      {formatMoney(ech.reste_a_payer)}
-                    </p>
-                    <span
-                      className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                        ech.is_late
-                          ? 'bg-red-500/10 text-red-600 dark:text-red-400'
-                          : ech.is_urgent
-                          ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                          : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-                      }`}
-                    >
-                      {ech.is_late ? 'En retard' : ech.is_urgent ? 'Urgent' : 'En attente'}
-                    </span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => handleNav('installments')}
+            className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+          >
+            Voir tout <ChevronRight className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        {/* 2.7 — Alertes Financières (Impayés & Retards) */}
-        <div className="p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-red-500" />
-              <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
-                Alertes financières critiques
-              </h3>
-            </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/10 text-red-600 dark:text-red-400">
-              {alertes_financieres.length} alerte(s)
-            </span>
-          </div>
-
-          <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
-            {alertes_financieres.length === 0 ? (
-              <div className="py-6 text-center space-y-1">
-                <CheckCircle2 className="w-6 h-6 text-emerald-500 mx-auto" />
-                <p className="text-xs text-neutral-500">Aucun impayé critique. Situation financière saine !</p>
+        <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+          {prochaines_echeances.length === 0 ? (
+            <p className="text-xs text-neutral-500 py-6 text-center">Aucune échéance en attente.</p>
+          ) : (
+            prochaines_echeances.map((ech) => (
+              <div key={ech.id} className="py-3 flex items-center justify-between gap-3 text-xs">
+                <div className="min-w-0">
+                  <p className="font-semibold text-neutral-900 dark:text-white truncate">
+                    {ech.etudiant_nom}
+                  </p>
+                  <p className="text-[11px] text-neutral-500">
+                    {ech.numero_etudiant} • Date limite : {ech.date_limite}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="font-bold text-neutral-900 dark:text-white">
+                    {formatMoney(ech.reste_a_payer)}
+                  </p>
+                  <span
+                    className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                      ech.is_late
+                        ? 'bg-red-500/10 text-red-600 dark:text-red-400'
+                        : ech.is_urgent
+                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                        : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                    }`}
+                  >
+                    {ech.is_late ? 'En retard' : ech.is_urgent ? 'Urgent' : 'En attente'}
+                  </span>
+                </div>
               </div>
-            ) : (
-              alertes_financieres.map((alt, idx) => (
-                <div key={idx} className="py-3 flex items-center justify-between gap-3 text-xs">
-                  <div>
-                    <p className="font-semibold text-neutral-900 dark:text-white">
-                      {alt.etudiant_nom}
-                    </p>
-                    <p className="text-[11px] text-red-500">
-                      Retard de {alt.jours_retard} jour(s) • Limite : {alt.date_limite}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold text-red-600 dark:text-red-400">
-                      {formatMoney(alt.reste_a_payer)}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => handleNav('installments')}
-                      className="text-[10px] text-blue-500 hover:underline cursor-pointer"
-                    >
-                      Traiter
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* 2.4 — Derniers Paiements Encaissés */}
-      <div className="p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
-              Derniers encaissements validés
-            </h3>
-            <p className="text-xs text-neutral-500 mt-0.5">Transactions réelles enregistrées en comptabilité</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleNav('payments')}
-            className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
-          >
-            Voir tous les paiements <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-neutral-200 dark:border-neutral-800 text-neutral-500">
-                <th className="py-3 px-2 font-medium">Référence</th>
-                <th className="py-3 px-2 font-medium">Étudiant</th>
-                <th className="py-3 px-2 font-medium">Mode</th>
-                <th className="py-3 px-2 font-medium">Date</th>
-                <th className="py-3 px-2 font-medium text-right">Montant</th>
-                <th className="py-3 px-2 font-medium text-right">Reçu</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-100 dark:divide-neutral-900">
-              {(!activites.derniers_paiements || activites.derniers_paiements.length === 0) ? (
-                <tr>
-                  <td colSpan="6" className="text-center py-6 text-neutral-500">
-                    Aucun paiement enregistré pour l'instant.
-                  </td>
-                </tr>
-              ) : (
-                activites.derniers_paiements.map((p) => (
-                  <tr key={p.id} className="hover:bg-neutral-50 dark:hover:bg-neutral-900/40 transition">
-                    <td className="py-3 px-2 font-mono text-neutral-700 dark:text-neutral-300 font-medium">
-                      {p.reference}
-                    </td>
-                    <td className="py-3 px-2">
-                      <p className="font-medium text-neutral-900 dark:text-white">{p.etudiant_nom}</p>
-                      <p className="text-[10px] text-neutral-500">{p.numero_etudiant}</p>
-                    </td>
-                    <td className="py-3 px-2 capitalize">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
-                        {p.mode_paiement}
-                      </span>
-                    </td>
-                    <td className="py-3 px-2 text-neutral-500">{p.date_paiement}</td>
-                    <td className="py-3 px-2 text-right font-bold text-emerald-600 dark:text-emerald-400">
-                      +{formatMoney(p.montant)}
-                    </td>
-                    <td className="py-3 px-2 text-right font-mono text-[11px] text-neutral-500">
-                      {p.recu_numero || '—'}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* 2.5 — Dernières charges créées (Échéanciers récents) */}
-      <div className="p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
-              Dernières charges créées
-            </h3>
-            <p className="text-xs text-neutral-500 mt-0.5">Échéanciers contractuels enregistrés pour les étudiants</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleNav('fees')}
-            className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
-          >
-            Voir tout <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-neutral-200 dark:border-neutral-800 text-neutral-500">
-                <th className="py-3 px-2 font-medium">Intitulé</th>
-                <th className="py-3 px-2 font-medium">Type de frais</th>
-                <th className="py-3 px-2 font-medium">Étudiant</th>
-                <th className="py-3 px-2 font-medium">Date création</th>
-                <th className="py-3 px-2 font-medium text-right">Montant</th>
-                <th className="py-3 px-2 font-medium text-right">Statut</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-100 dark:divide-neutral-900">
-              {(!activites.dernieres_charges || activites.dernieres_charges.length === 0) ? (
-                <tr>
-                  <td colSpan="6" className="text-center py-6 text-neutral-500">
-                    Aucune charge ou échéancier enregistré.
-                  </td>
-                </tr>
-              ) : (
-                activites.dernieres_charges.map((ch) => (
-                  <tr key={ch.id} className="hover:bg-neutral-50 dark:hover:bg-neutral-900/40 transition">
-                    <td className="py-3 px-2 font-semibold text-neutral-900 dark:text-white">
-                      {ch.intitule}
-                    </td>
-                    <td className="py-3 px-2 text-neutral-500">
-                      {ch.type_frais}
-                    </td>
-                    <td className="py-3 px-2">
-                      <p className="font-medium text-neutral-900 dark:text-white">{ch.etudiant_nom}</p>
-                      <p className="text-[10px] text-neutral-500">{ch.numero_etudiant}</p>
-                    </td>
-                    <td className="py-3 px-2 text-neutral-500">
-                      {ch.date_creation}
-                    </td>
-                    <td className="py-3 px-2 text-right font-bold text-neutral-900 dark:text-white">
-                      {formatMoney(ch.montant)}
-                    </td>
-                    <td className="py-3 px-2 text-right">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                        {ch.statut}
-                      </span>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+            ))
+          )}
         </div>
       </div>
 
@@ -633,11 +443,10 @@ export default function DashboardOverview({ data: initialData, loading: initialL
                     </td>
                     <td className="py-3 px-2 text-neutral-500">{e.created_at}</td>
                     <td className="py-3 px-2 text-right">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
-                        e.statut === 'actif'
-                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                          : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400'
-                      }`}>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${e.statut === 'actif'
+                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                        : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400'
+                        }`}>
                         {e.statut === 'actif' ? 'Actif' : 'Inactif'}
                       </span>
                     </td>

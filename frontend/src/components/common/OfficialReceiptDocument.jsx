@@ -21,6 +21,7 @@ export function numberToWordsFR(amount) {
     if (c === 1) res += 'cent '
     else if (c > 1) res += unites[c] + ' cent '
 
+
     if (r in particuliers) {
       res += particuliers[r] + ' '
     } else {

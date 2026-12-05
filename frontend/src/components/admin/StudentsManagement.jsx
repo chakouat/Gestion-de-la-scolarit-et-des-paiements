@@ -9,8 +9,8 @@ import {
   Filter,
   Eye,
   Edit2,
-  Trash2,
-  Power,
+  Archive,
+  ArchiveRestore,
   Mail,
   Copy,
   Check,
@@ -330,30 +330,23 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
   }
 
   // -------------------------------------------------------------
-  // STATUT & SUPPRESSION
+  // ARCHIVAGE / RÉACTIVATION
   // -------------------------------------------------------------
-  const handleToggleStatus = async (id) => {
+  const handleToggleArchive = async (student) => {
+    const isCurrentlyActive = student.statut === 'actif'
+    const confirmMsg = isCurrentlyActive
+      ? 'Voulez-vous vraiment archiver cet étudiant ?'
+      : 'Voulez-vous réactiver cet étudiant ?'
+    if (!window.confirm(confirmMsg)) return
+
     try {
-      const res = await api.patch(`/admin/students/${id}/toggle-status`)
+      const res = await api.patch(`/admin/students/${student.id}/toggle-status`)
       if (res.data?.status === 'success') {
         toast.success(res.data.message)
         fetchStudents(pagination.current_page)
       }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Erreur lors du changement de statut.')
-    }
-  }
-
-  const handleDelete = async (id) => {
-    if (!window.confirm('Voulez-vous vraiment désactiver ou supprimer cet étudiant ?')) return
-    try {
-      const res = await api.delete(`/admin/students/${id}`)
-      if (res.data?.status === 'success') {
-        toast.success(res.data.message)
-        fetchStudents(pagination.current_page)
-      }
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Erreur lors de la suppression.')
     }
   }
 
@@ -432,6 +425,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
           >
             <option value="">Tous les statuts</option>
             <option value="actif">Actifs</option>
+            <option value="archive">Archivés</option>
             <option value="inactif">Inactifs</option>
           </select>
         </div>
@@ -505,11 +499,10 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                     </td>
                     <td className="py-3.5 px-4 text-center">
                       <span
-                        className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
-                          st.is_active
-                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                            : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
-                        }`}
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${st.is_active
+                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                          : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                          }`}
                       >
                         {st.is_active ? 'Activé' : 'En attente'}
                       </span>
@@ -518,11 +511,13 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                       <span
                         className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                           st.statut === 'actif'
-                            ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200'
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            : st.statut === 'archive'
+                            ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
                             : 'bg-neutral-500/10 text-neutral-500'
                         }`}
                       >
-                        {st.statut}
+                        {st.statut === 'archive' ? 'Archivé' : st.statut === 'actif' ? 'Actif' : st.statut}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-right">
@@ -545,19 +540,19 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleToggleStatus(st.id)}
-                          className="p-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:text-amber-600 transition cursor-pointer"
-                          title="Activer / Désactiver"
+                          onClick={() => handleToggleArchive(st)}
+                          className={`p-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 transition cursor-pointer ${
+                            st.statut === 'actif'
+                              ? 'text-neutral-500 hover:text-amber-600 hover:bg-amber-500/10'
+                              : 'text-amber-600 hover:text-emerald-600 hover:bg-emerald-500/10'
+                          }`}
+                          title={st.statut === 'actif' ? 'Archiver' : 'Réactiver'}
                         >
-                          <Power className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(st.id)}
-                          className="p-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:text-red-600 transition cursor-pointer"
-                          title="Supprimer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          {st.statut === 'actif' ? (
+                            <Archive className="w-3.5 h-3.5" />
+                          ) : (
+                            <ArchiveRestore className="w-3.5 h-3.5" />
+                          )}
                         </button>
                       </div>
                     </td>
@@ -965,13 +960,12 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                               {formatMoney(e.montant)} (Payé : {formatMoney(e.montant_paye)})
                             </span>
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                                e.statut === 'Payé'
-                                  ? 'bg-emerald-500/10 text-emerald-500'
-                                  : e.statut === 'En retard'
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${e.statut === 'Payé'
+                                ? 'bg-emerald-500/10 text-emerald-500'
+                                : e.statut === 'En retard'
                                   ? 'bg-red-500/10 text-red-500'
                                   : 'bg-neutral-500/10 text-neutral-400'
-                              }`}
+                                }`}
                             >
                               {e.statut}
                             </span>

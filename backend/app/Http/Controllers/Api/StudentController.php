@@ -314,7 +314,7 @@ class StudentController extends Controller
             'sexe' => 'nullable|string|in:M,F',
             'telephone' => 'nullable|string|max:30',
             'adresse' => 'nullable|string|max:255',
-            'statut' => 'nullable|string|in:actif,inactif,suspendu',
+            'statut' => 'nullable|string|in:actif,inactif,suspendu,archive',
         ]);
 
         $formationId = $validated['formation_id'] ?? $etudiant->formation_id;
@@ -368,44 +368,35 @@ class StudentController extends Controller
     }
 
     /**
-     * Désactiver ou supprimer un étudiant
+     * Archiver un étudiant (aucune suppression définitive autorisée)
      */
     public function destroy(int $id): JsonResponse
     {
-        $etudiant = Etudiant::findOrFail($id);
+        $etudiant = Etudiant::with('user')->findOrFail($id);
 
-        $hasPayments = $etudiant->paiements()->exists();
-        if ($hasPayments) {
-            $etudiant->update(['statut' => 'inactif']);
-            $etudiant->user()->update(['is_active' => false]);
-
-            return response()->json([
-                'status' => 'success',
-                'message' => 'L\'étudiant possède des paiements enregistrés. Il a été désactivé pour préserver l\'historique comptable.',
-            ]);
+        $etudiant->update(['statut' => 'archive']);
+        if ($etudiant->user) {
+            $etudiant->user->update(['is_active' => false]);
         }
-
-        DB::transaction(function () use ($etudiant) {
-            $user = $etudiant->user;
-            $etudiant->delete();
-            if ($user) {
-                $user->delete();
-            }
-        });
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Étudiant et son compte supprimés avec succès.',
+            'message' => 'Étudiant archivé avec succès. L\'historique est conservé.',
+            'data' => [
+                'id' => $etudiant->id,
+                'statut' => 'archive',
+                'is_active' => false,
+            ],
         ]);
     }
 
     /**
-     * Activer / Désactiver un étudiant
+     * Archiver / Réactiver un étudiant
      */
     public function toggleStatus(int $id): JsonResponse
     {
         $etudiant = Etudiant::with('user')->findOrFail($id);
-        $newStatut = $etudiant->statut === 'actif' ? 'inactif' : 'actif';
+        $newStatut = $etudiant->statut === 'actif' ? 'archive' : 'actif';
         $newIsActive = $newStatut === 'actif';
 
         $etudiant->update(['statut' => $newStatut]);
@@ -415,7 +406,9 @@ class StudentController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'message' => "Le statut de l'étudiant est désormais {$newStatut}.",
+            'message' => $newStatut === 'archive'
+                ? 'L\'étudiant a été archivé avec succès.'
+                : 'L\'étudiant a été réactivé avec succès.',
             'data' => [
                 'id' => $etudiant->id,
                 'statut' => $newStatut,
