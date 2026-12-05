@@ -12,6 +12,7 @@ import InstallmentsManagement from '../components/admin/InstallmentsManagement'
 import PaymentsManagement from '../components/admin/PaymentsManagement'
 import ReceiptsManagement from '../components/admin/ReceiptsManagement'
 import RemindersManagement from '../components/admin/RemindersManagement'
+import ArchivedStudentsManagement from '../components/admin/ArchivedStudentsManagement'
 import AccountsManagement from '../components/admin/AccountsManagement'
 import ReportsManagement from '../components/admin/ReportsManagement'
 import SettingsManagement from '../components/admin/SettingsManagement'
@@ -141,6 +142,10 @@ export default function AdminDashboard() {
 
           {activeTab === 'reminders' && (
             <RemindersManagement />
+          )}
+
+          {activeTab === 'archives' && (
+            <ArchivedStudentsManagement />
           )}
 
           {activeTab === 'accounts' && (

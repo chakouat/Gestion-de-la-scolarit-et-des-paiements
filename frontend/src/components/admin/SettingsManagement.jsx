@@ -107,9 +107,9 @@ export default function SettingsManagement() {
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-150">
       {/* Header */}
       <div>
-        <h2 className="text-lg font-bold text-neutral-900 dark:text-white">Paramètres du compte</h2>
+        <h2 className="text-lg font-bold text-neutral-900 dark:text-white">{t('settings_title')}</h2>
         <p className="text-xs text-neutral-500 mt-0.5">
-          Gérez vos informations personnelles et modifiez vos accès de sécurité administrateur.
+          {t('my_profile_sub')}
         </p>
       </div>
 

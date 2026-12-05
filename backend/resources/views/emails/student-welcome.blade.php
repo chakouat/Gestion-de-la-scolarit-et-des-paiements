@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bienvenue chez ZEN</title>
+    <title>Bienvenue sur Nexoria</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -117,16 +117,16 @@
 </head>
 <body>
     <div class="container">
-        <!-- En-tête officiel ZEN -->
+        <!-- En-tête officiel Nexoria -->
         <div class="header">
-            <h1 class="logo-title">ZEN</h1>
-            <div class="sub-header">Établissement d'Enseignement Supérieur &bull; Portail Étudiant</div>
+            <h1 class="logo-title">Nexoria</h1>
+            <div class="sub-header">Portail Étudiant &bull; Gestion de la Scolarité</div>
         </div>
 
         <div class="content">
             <div class="greeting">Bonjour {{ $user->prenom }} {{ $user->nom }},</div>
             <p>
-                Nous avons le plaisir de vous souhaiter la bienvenue au sein de l'établissement <strong>ZEN</strong>.
+                Nous avons le plaisir de vous souhaiter la bienvenue sur <strong>Nexoria</strong>.
                 Votre compte d'accès à l'espace étudiant a été créé avec succès par l'administration.
             </p>
 
@@ -164,7 +164,7 @@
 
         <!-- Pied de page -->
         <div class="footer">
-            &copy; {{ date('Y') }} ZEN - Gestion de la scolarité et des paiements. Tous droits réservés.<br>
+            &copy; {{ date('Y') }} Nexoria - Gestion de la scolarité et des paiements. Tous droits réservés.<br>
             Cet email a été envoyé automatiquement par le service de scolarité. Merci de ne pas y répondre directement.
         </div>
     </div>

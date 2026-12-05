@@ -331,7 +331,7 @@ export default function FormationsNiveauxManagement() {
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white flex items-center gap-2.5">
             <GraduationCap className="w-6 h-6 text-neutral-900 dark:text-white" />
-            Formations & Niveaux
+            {t('programs_levels_title')}
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Gérez les filières d'études, les niveaux académiques et paramétrez les frais de scolarité associés.

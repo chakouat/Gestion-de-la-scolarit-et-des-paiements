@@ -291,10 +291,10 @@ export default function SchedulesManagement({ initialStudentId = null }) {
             <div className="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
               <CalendarDays className="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
             </div>
-            Gestion des Échéanciers
+            {t('schedules_title')}
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Générez automatiquement les échéances à partir des frais configurés pour chaque formation et niveau.
+            {t('schedules_desc')}
           </p>
         </div>
 
@@ -303,7 +303,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
           className="px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs flex items-center gap-2 hover:opacity-90 transition cursor-pointer self-start sm:self-auto shadow-sm"
         >
           <Plus className="w-4 h-4" />
-          Générer un échéancier
+          {t('generate_schedule')}
         </button>
       </div>
 

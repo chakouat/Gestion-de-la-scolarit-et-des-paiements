@@ -36,7 +36,7 @@ class StudentWelcomeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Bienvenue chez ZEN - Vos identifiants de connexion',
+            subject: 'Bienvenue sur Nexoria - Vos identifiants de connexion',
         );
     }
 

@@ -93,10 +93,10 @@ export default function ReceiptsManagement() {
             <div className="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
               <FileText className="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
             </div>
-            Gestion des Reçus
+            {t('receipts_title')}
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Consultation, recherche et impression des reçus officiels de scolarité délivrés.
+            {t('receipts_desc')}
           </p>
         </div>
 

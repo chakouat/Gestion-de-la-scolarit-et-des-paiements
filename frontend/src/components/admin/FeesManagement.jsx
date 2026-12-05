@@ -238,10 +238,10 @@ export default function FeesManagement() {
             <div className="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
               <DollarSign className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             </div>
-            Gestion des Frais
+            {t('fees_title')}
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Définissez les frais (scolarité, inscription, assurance, etc.) associés à chaque formation et niveau.
+            {t('fees_desc')}
           </p>
         </div>
 
@@ -250,7 +250,7 @@ export default function FeesManagement() {
           className="px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs flex items-center gap-2 hover:opacity-90 transition cursor-pointer self-start sm:self-auto shadow-sm"
         >
           <Plus className="w-4 h-4" />
-          Ajouter un frais
+          {t('add_fee')}
         </button>
       </div>
 

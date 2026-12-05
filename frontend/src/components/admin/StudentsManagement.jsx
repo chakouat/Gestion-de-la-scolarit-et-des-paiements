@@ -372,10 +372,10 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white flex items-center gap-2.5">
             <Users className="w-6 h-6 text-neutral-900 dark:text-white" />
-            Gestion des Étudiants
+            {t('students_mgmt')}
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Inscrivez de nouveaux étudiants, associez leurs formations et suivez leur situation financière.
+            {t('students_desc')}
           </p>
         </div>
 
@@ -385,7 +385,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
           className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs flex items-center gap-2 shadow-xs hover:opacity-90 transition cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          Ajouter un étudiant
+          {t('add_student')}
         </button>
       </div>
 
@@ -425,7 +425,6 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
           >
             <option value="">Tous les statuts</option>
             <option value="actif">Actifs</option>
-            <option value="archive">Archivés</option>
             <option value="inactif">Inactifs</option>
           </select>
         </div>
@@ -627,16 +626,24 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                     <span>Étudiant inscrit et compte créé automatiquement !</span>
                   </div>
                   <p className="text-xs text-neutral-600 dark:text-neutral-400">
-                    Un e-mail de bienvenue officiel de l'établissement <strong>ZEN</strong> contenant ses identifiants a été généré pour <strong>{activationResult.username}</strong>.
+                    {activationResult.email_sent ? (
+                      <>
+                        Un e-mail de bienvenue contenant ses identifiants a été envoyé via SMTP à <strong>{activationResult.username}</strong>.
+                      </>
+                    ) : (
+                      <span className="text-amber-600 dark:text-amber-400 font-medium">
+                        Le compte a été créé, mais l'envoi de l'e-mail à <strong>{activationResult.username}</strong> a échoué (vérifiez vos identifiants Gmail SMTP dans <code>backend/.env</code>).
+                      </span>
+                    )}
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 space-y-3 text-xs">
                   <div>
                     <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block mb-1">
-                      Établissement :
+                      Plateforme :
                     </span>
-                    <span className="font-bold text-neutral-900 dark:text-white text-sm">ZEN</span>
+                    <span className="font-bold text-neutral-900 dark:text-white text-sm">Nexoria</span>
                   </div>
 
                   <div>

@@ -97,12 +97,12 @@ export default function DashboardOverview({ data: initialData, loading: initialL
       {/* En-tête de section avec bouton rafraîchir */}
       <div className="flex items-center justify-between pb-2">
         <div>
-          <h1 className="text-base font-bold text-neutral-900 dark:text-white">Tableau de bord financier</h1>
-          <p className="text-xs text-neutral-500 mt-0.5">Données réelles et indicateurs financiers consolidés</p>
+          <h1 className="text-base font-bold text-neutral-900 dark:text-white">{t('dashboard_title')}</h1>
+          <p className="text-xs text-neutral-500 mt-0.5">{t('dashboard_subtitle')}</p>
         </div>
         <button
           onClick={fetchOverview}
-          title="Rafraîchir les données réelles"
+          title={t('refresh')}
           className="p-1.5 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -114,7 +114,7 @@ export default function DashboardOverview({ data: initialData, loading: initialL
         {/* KPI 1 : Total Étudiants */}
         <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] shadow-none space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Total Étudiants</span>
+            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">{t('total_students')}</span>
             <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
               <Users className="w-4 h-4" />
             </div>
@@ -123,14 +123,14 @@ export default function DashboardOverview({ data: initialData, loading: initialL
             <div className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
               {kpis.total_etudiants}
             </div>
-            <p className="text-xs text-neutral-500 mt-1">Étudiants inscrits au total</p>
+            <p className="text-xs text-neutral-500 mt-1">{t('students_enrolled_total')}</p>
           </div>
         </div>
 
         {/* KPI 2 : Nombre d'Étudiants Actifs */}
         <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] shadow-none space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Étudiants Actifs</span>
+            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">{t('active_students')}</span>
             <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <UserCheck className="w-4 h-4" />
             </div>
@@ -139,14 +139,14 @@ export default function DashboardOverview({ data: initialData, loading: initialL
             <div className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
               {kpis.etudiants_actifs}
             </div>
-            <p className="text-xs text-neutral-500 mt-1">Comptes actifs et scolarisés</p>
+            <p className="text-xs text-neutral-500 mt-1">{t('active_enrolled_accounts')}</p>
           </div>
         </div>
 
         {/* KPI 3 : Total Frais de Scolarité */}
         <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] shadow-none space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Total Frais Scolarité</span>
+            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">{t('total_fees')}</span>
             <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
               <Receipt className="w-4 h-4" />
             </div>
@@ -155,14 +155,14 @@ export default function DashboardOverview({ data: initialData, loading: initialL
             <div className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
               {formatMoney(kpis.total_frais)}
             </div>
-            <p className="text-xs text-neutral-500 mt-1">Total contracté dans les échéanciers</p>
+            <p className="text-xs text-neutral-500 mt-1">{t('total_contracted_schedules')}</p>
           </div>
         </div>
 
         {/* KPI 4 : Total Paiements Encaissés */}
         <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] shadow-none space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Total Encaissé</span>
+            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">{t('total_collected')}</span>
             <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <Wallet className="w-4 h-4" />
             </div>
@@ -173,7 +173,7 @@ export default function DashboardOverview({ data: initialData, loading: initialL
             </div>
             <p className="text-xs text-neutral-500 mt-1 flex items-center gap-1">
               <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
-              <span>{kpis.taux_recouvrement}% du montant total</span>
+              <span>{kpis.taux_recouvrement}% {t('of_total_amount')}</span>
             </p>
           </div>
         </div>
@@ -181,49 +181,49 @@ export default function DashboardOverview({ data: initialData, loading: initialL
         {/* KPI 5 : Montant Restant à Payer */}
         <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] shadow-none space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Reste à Payer</span>
+            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">{t('remaining_due')}</span>
             <Clock className="w-4 h-4 text-amber-500" />
           </div>
           <div className="text-xl font-bold text-amber-600 dark:text-amber-400">
             {formatMoney(kpis.reste_a_payer)}
           </div>
-          <p className="text-[11px] text-neutral-500">Solde restant à recouvrer</p>
+          <p className="text-[11px] text-neutral-500">{t('remaining_to_collect')}</p>
         </div>
 
         {/* KPI 6 : Échéances en Attente */}
         <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] shadow-none space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Échéances en Attente</span>
+            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">{t('pending_installments')}</span>
             <Clock className="w-4 h-4 text-blue-500" />
           </div>
           <div className="text-xl font-bold text-neutral-900 dark:text-white">
             {kpis.echeances_en_attente}
           </div>
-          <p className="text-[11px] text-neutral-500">Tranches à venir ou partielles</p>
+          <p className="text-[11px] text-neutral-500">{t('upcoming_or_partial')}</p>
         </div>
 
         {/* KPI 7 : Échéances en Retard */}
         <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] shadow-none space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Échéances en Retard</span>
+            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">{t('overdue_installments')}</span>
             <AlertTriangle className="w-4 h-4 text-red-500" />
           </div>
           <div className="text-xl font-bold text-red-600 dark:text-red-400">
             {kpis.echeances_en_retard}
           </div>
-          <p className="text-[11px] text-neutral-500">Date limite dépassée</p>
+          <p className="text-[11px] text-neutral-500">{t('deadline_passed')}</p>
         </div>
 
         {/* KPI 8 : Nombre de Paiements Effectués */}
         <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] shadow-none space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Paiements Effectués</span>
+            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">{t('payments_count')}</span>
             <CreditCard className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="text-xl font-bold text-neutral-900 dark:text-white">
             {kpis.total_paiements}
           </div>
-          <p className="text-[11px] text-neutral-500">Transactions validées en comptabilité</p>
+          <p className="text-[11px] text-neutral-500">{t('validated_transactions')}</p>
         </div>
       </div>
 
@@ -234,12 +234,12 @@ export default function DashboardOverview({ data: initialData, loading: initialL
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
-                Évolution mensuelle des encaissements
+                {t('monthly_collections_title')}
               </h3>
-              <p className="text-xs text-neutral-500 mt-0.5">Encaissements réels sur les 6 derniers mois</p>
+              <p className="text-xs text-neutral-500 mt-0.5">{t('monthly_collections_sub')}</p>
             </div>
             <span className="px-2.5 py-1 rounded-lg text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
-              MAD (Dirhams)
+              MAD
             </span>
           </div>
 
@@ -270,9 +270,11 @@ export default function DashboardOverview({ data: initialData, loading: initialL
         <div className="p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] space-y-6 flex flex-col justify-between">
           <div>
             <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
-              Répartition des Échéances
+              {t('installments_breakdown')}
             </h3>
-            <p className="text-xs text-neutral-500 mt-0.5">Statut actuel des {totalStatusCount} tranches en base</p>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              {t('current_status_of')} {totalStatusCount} {t('installments_in_db')}
+            </p>
           </div>
 
           <div className="space-y-4">
@@ -280,7 +282,7 @@ export default function DashboardOverview({ data: initialData, loading: initialL
             <div>
               <div className="flex justify-between text-xs mb-1.5">
                 <span className="font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" /> Payées
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" /> {t('paid_label')}
                 </span>
                 <span className="font-bold text-neutral-900 dark:text-white">{charts.repartition_statuts.payees}</span>
               </div>
@@ -298,7 +300,7 @@ export default function DashboardOverview({ data: initialData, loading: initialL
             <div>
               <div className="flex justify-between text-xs mb-1.5">
                 <span className="font-medium text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-blue-500" /> En attente / Partiel
+                  <span className="w-2 h-2 rounded-full bg-blue-500" /> {t('pending_label')}
                 </span>
                 <span className="font-bold text-neutral-900 dark:text-white">{charts.repartition_statuts.en_attente}</span>
               </div>
@@ -316,7 +318,7 @@ export default function DashboardOverview({ data: initialData, loading: initialL
             <div>
               <div className="flex justify-between text-xs mb-1.5">
                 <span className="font-medium text-red-600 dark:text-red-400 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-red-500" /> En retard
+                  <span className="w-2 h-2 rounded-full bg-red-500" /> {t('late_label')}
                 </span>
                 <span className="font-bold text-neutral-900 dark:text-white">{charts.repartition_statuts.en_retard}</span>
               </div>
@@ -332,7 +334,7 @@ export default function DashboardOverview({ data: initialData, loading: initialL
           </div>
 
           <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-900/40 border border-neutral-200/60 dark:border-neutral-800/60 text-xs text-neutral-600 dark:text-neutral-400 flex items-center justify-between">
-            <span>Taux de recouvrement :</span>
+            <span>{t('recovery_rate')}</span>
             <span className="font-bold text-neutral-900 dark:text-white">{kpis.taux_recouvrement}%</span>
           </div>
         </div>
@@ -344,7 +346,7 @@ export default function DashboardOverview({ data: initialData, loading: initialL
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-blue-500" />
             <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
-              Prochaines échéances à payer
+              {t('upcoming_installments_title')}
             </h3>
           </div>
           <button
@@ -352,13 +354,13 @@ export default function DashboardOverview({ data: initialData, loading: initialL
             onClick={() => handleNav('installments')}
             className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
           >
-            Voir tout <ChevronRight className="w-3.5 h-3.5" />
+            {t('see_all')} <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
         <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
           {prochaines_echeances.length === 0 ? (
-            <p className="text-xs text-neutral-500 py-6 text-center">Aucune échéance en attente.</p>
+            <p className="text-xs text-neutral-500 py-6 text-center">{t('no_pending_installment')}</p>
           ) : (
             prochaines_echeances.map((ech) => (
               <div key={ech.id} className="py-3 flex items-center justify-between gap-3 text-xs">
@@ -367,7 +369,7 @@ export default function DashboardOverview({ data: initialData, loading: initialL
                     {ech.etudiant_nom}
                   </p>
                   <p className="text-[11px] text-neutral-500">
-                    {ech.numero_etudiant} • Date limite : {ech.date_limite}
+                    {ech.numero_etudiant} &bull; {t('due_date_label')} {ech.date_limite}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
@@ -375,15 +377,14 @@ export default function DashboardOverview({ data: initialData, loading: initialL
                     {formatMoney(ech.reste_a_payer)}
                   </p>
                   <span
-                    className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                      ech.is_late
-                        ? 'bg-red-500/10 text-red-600 dark:text-red-400'
-                        : ech.is_urgent
+                    className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${ech.is_late
+                      ? 'bg-red-500/10 text-red-600 dark:text-red-400'
+                      : ech.is_urgent
                         ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
                         : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-                    }`}
+                      }`}
                   >
-                    {ech.is_late ? 'En retard' : ech.is_urgent ? 'Urgent' : 'En attente'}
+                    {ech.is_late ? t('status_en_retard') : ech.is_urgent ? t('urgent_label') : t('status_en_attente')}
                   </span>
                 </div>
               </div>
@@ -397,16 +398,16 @@ export default function DashboardOverview({ data: initialData, loading: initialL
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
-              Derniers étudiants inscrits
+              {t('latest_students_title')}
             </h3>
-            <p className="text-xs text-neutral-500 mt-0.5">Dernières inscriptions administratives</p>
+            <p className="text-xs text-neutral-500 mt-0.5">{t('latest_students_sub')}</p>
           </div>
           <button
             type="button"
             onClick={() => handleNav('students')}
             className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
           >
-            Voir tous les étudiants <ArrowRight className="w-3.5 h-3.5" />
+            {t('see_all_students')} <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -414,18 +415,18 @@ export default function DashboardOverview({ data: initialData, loading: initialL
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-neutral-200 dark:border-neutral-800 text-neutral-500">
-                <th className="py-3 px-2 font-medium">Matricule</th>
-                <th className="py-3 px-2 font-medium">Étudiant</th>
-                <th className="py-3 px-2 font-medium">Filière / Niveau</th>
-                <th className="py-3 px-2 font-medium">Date inscription</th>
-                <th className="py-3 px-2 font-medium text-right">Statut</th>
+                <th className="py-3 px-2 font-medium">{t('col_matricule')}</th>
+                <th className="py-3 px-2 font-medium">{t('col_student')}</th>
+                <th className="py-3 px-2 font-medium">{t('col_program_level')}</th>
+                <th className="py-3 px-2 font-medium">{t('col_enrollment_date')}</th>
+                <th className="py-3 px-2 font-medium text-right">{t('col_status')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100 dark:divide-neutral-900">
               {(!activites.derniers_etudiants || activites.derniers_etudiants.length === 0) ? (
                 <tr>
                   <td colSpan="5" className="text-center py-6 text-neutral-500">
-                    Aucun étudiant inscrit pour l'instant.
+                    {t('no_student_enrolled')}
                   </td>
                 </tr>
               ) : (
@@ -439,7 +440,7 @@ export default function DashboardOverview({ data: initialData, loading: initialL
                       <p className="text-[10px] text-neutral-500">{e.email}</p>
                     </td>
                     <td className="py-3 px-2 text-neutral-700 dark:text-neutral-300">
-                      {e.filiere} • {e.niveau}
+                      {e.filiere} &bull; {e.niveau}
                     </td>
                     <td className="py-3 px-2 text-neutral-500">{e.created_at}</td>
                     <td className="py-3 px-2 text-right">
@@ -447,7 +448,7 @@ export default function DashboardOverview({ data: initialData, loading: initialL
                         ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                         : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400'
                         }`}>
-                        {e.statut === 'actif' ? 'Actif' : 'Inactif'}
+                        {e.statut === 'actif' ? t('status_active') : t('status_inactive')}
                       </span>
                     </td>
                   </tr>

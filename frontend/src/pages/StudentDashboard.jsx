@@ -320,10 +320,10 @@ export default function StudentDashboard() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-                    Tableau de bord étudiant
+                    {t('student_dashboard_title')}
                   </h2>
                   <p className="text-xs text-neutral-500 mt-0.5">
-                    Situation financière, échéances et historique de scolarité
+                    {t('student_dashboard_sub')}
                   </p>
                 </div>
 
@@ -331,7 +331,7 @@ export default function StudentDashboard() {
                   type="button"
                   onClick={fetchData}
                   className="p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer self-start sm:self-auto"
-                  title="Actualiser"
+                  title={t('refresh')}
                 >
                   <RefreshCw className="w-4 h-4" />
                 </button>
@@ -356,19 +356,19 @@ export default function StudentDashboard() {
 
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs">
-                      <span className="text-neutral-400 block text-[10px] uppercase font-semibold">Matricule</span>
+                      <span className="text-neutral-400 block text-[10px] uppercase font-semibold">{t('col_matricule')}</span>
                       <span className="font-mono font-bold text-neutral-900 dark:text-white">
                         {studentInfo.matricule}
                       </span>
                     </div>
                     <div className="px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs">
-                      <span className="text-neutral-400 block text-[10px] uppercase font-semibold">Formation & Niveau</span>
+                      <span className="text-neutral-400 block text-[10px] uppercase font-semibold">{t('program_and_level')}</span>
                       <span className="font-semibold text-neutral-900 dark:text-white">
                         {studentInfo.formation} - {studentInfo.niveau}
                       </span>
                     </div>
                     <div className="px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs">
-                      <span className="text-neutral-400 block text-[10px] uppercase font-semibold">Année</span>
+                      <span className="text-neutral-400 block text-[10px] uppercase font-semibold">{t('academic_year')}</span>
                       <span className="font-mono font-semibold text-neutral-900 dark:text-white">
                         {studentInfo.anneeScolaire}
                       </span>
@@ -389,7 +389,7 @@ export default function StudentDashboard() {
                   <div className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight">
                     {formatMoney(summary.total_frais)}
                   </div>
-                  <p className="text-[11px] text-neutral-500">Total contracté dans vos échéanciers</p>
+                  <p className="text-[11px] text-neutral-500">{t('total_contracted_training')}</p>
                 </div>
 
                 <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] space-y-2">
@@ -403,7 +403,7 @@ export default function StudentDashboard() {
                     {formatMoney(summary.total_paye)}
                   </div>
                   <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-                    {recoveryRate}% du montant total réglé
+                    {recoveryRate}% {t('percent_paid')}
                   </p>
                 </div>
 
@@ -417,12 +417,12 @@ export default function StudentDashboard() {
                   <div className={`text-xl font-bold tracking-tight ${summary.reste_a_payer > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-neutral-900 dark:text-white'}`}>
                     {formatMoney(summary.reste_a_payer)}
                   </div>
-                  <p className="text-[11px] text-neutral-500">Solde restant à régler</p>
+                  <p className="text-[11px] text-neutral-500">{t('balance_remaining')}</p>
                 </div>
 
                 <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] space-y-2">
                   <div className="flex items-center justify-between text-xs text-neutral-500">
-                    <span className="uppercase tracking-wider font-semibold text-[11px]">Échéances en retard</span>
+                    <span className="uppercase tracking-wider font-semibold text-[11px]">{t('overdue_installments')}</span>
                     <div className="w-8 h-8 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center">
                       <AlertTriangle className="w-4 h-4" />
                     </div>
@@ -431,7 +431,7 @@ export default function StudentDashboard() {
                     {overdueCount}
                   </div>
                   <p className="text-[11px] text-neutral-500">
-                    {overdueCount > 0 ? 'À régulariser rapidement' : 'Situation à jour'}
+                    {overdueCount > 0 ? t('to_regularize') : t('situation_up_to_date')}
                   </p>
                 </div>
               </div>
@@ -442,7 +442,7 @@ export default function StudentDashboard() {
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-blue-500" />
                     <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
-                      Prochaines échéances à payer
+                      {t('upcoming_installments_title')}
                     </h3>
                   </div>
                   <button
@@ -450,14 +450,14 @@ export default function StudentDashboard() {
                     onClick={() => handleNavigate('installments')}
                     className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
                   >
-                    Voir tout <ChevronRight className="w-3.5 h-3.5" />
+                    {t('see_all')} <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
                 <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
                   {upcomingInstallments.length === 0 ? (
                     <p className="text-xs text-neutral-500 py-6 text-center">
-                      Aucune échéance en attente. Tous vos frais sont réglés !
+                      {t('all_fees_paid')}
                     </p>
                   ) : (
                     upcomingInstallments.slice(0, 5).map((ech) => (
@@ -485,9 +485,9 @@ export default function StudentDashboard() {
           ) : activeTab === 'installments' ? (
             <div className="space-y-6 animate-in fade-in duration-150">
               <div>
-                <h2 className="text-lg font-bold text-neutral-900 dark:text-white">Mes Échéances de paiement</h2>
+                <h2 className="text-lg font-bold text-neutral-900 dark:text-white">{t('my_installments_title')}</h2>
                 <p className="text-xs text-neutral-500 mt-0.5">
-                  Calendrier complet de vos tranches de scolarité ({installmentsList.length} tranche(s))
+                  {t('my_installments_sub')} ({installmentsList.length})
                 </p>
               </div>
 
@@ -549,9 +549,9 @@ export default function StudentDashboard() {
           ) : activeTab === 'payments' ? (
             <div className="space-y-6 animate-in fade-in duration-150">
               <div>
-                <h2 className="text-lg font-bold text-neutral-900 dark:text-white">Mes Paiements & Reçus</h2>
+                <h2 className="text-lg font-bold text-neutral-900 dark:text-white">{t('my_payments_title')}</h2>
                 <p className="text-xs text-neutral-500 mt-0.5">
-                  Historique de vos règlements validés et téléchargement de vos reçus officiels ({payments.length})
+                  {t('my_payments_sub')} ({payments.length})
                 </p>
               </div>
 
@@ -597,7 +597,7 @@ export default function StudentDashboard() {
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-medium text-xs text-neutral-900 dark:text-white transition cursor-pointer"
                               >
                                 <Printer className="w-3.5 h-3.5" />
-                                <span>Reçu officiel</span>
+                                <span>{t('official_receipt_btn')}</span>
                               </button>
                             </td>
                           </tr>
@@ -611,9 +611,9 @@ export default function StudentDashboard() {
           ) : activeTab === 'reminders' ? (
             <div className="space-y-6 animate-in fade-in duration-150">
               <div>
-                <h2 className="text-lg font-bold text-neutral-900 dark:text-white">Mes Relances</h2>
+                <h2 className="text-lg font-bold text-neutral-900 dark:text-white">{t('my_reminders_title')}</h2>
                 <p className="text-xs text-neutral-500 mt-0.5">
-                  Notifications et rappels envoyés par l'administration concernant vos échéances
+                  {t('my_reminders_sub')}
                 </p>
               </div>
 
@@ -622,7 +622,7 @@ export default function StudentDashboard() {
                   <div className="py-12 text-center space-y-2">
                     <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto" />
                     <p className="text-xs text-neutral-500">
-                      Aucune relance reçue. Votre dossier est à jour.
+                      {t('no_reminders_received')}
                     </p>
                   </div>
                 ) : (
@@ -655,9 +655,9 @@ export default function StudentDashboard() {
             /* Mon Profil & Sécurité */
             <div className="max-w-4xl space-y-6 animate-in fade-in duration-150">
               <div>
-                <h2 className="text-lg font-bold text-neutral-900 dark:text-white">Mon profil</h2>
+                <h2 className="text-lg font-bold text-neutral-900 dark:text-white">{t('my_profile_title')}</h2>
                 <p className="text-xs text-neutral-500 mt-0.5">
-                  Consultez vos informations académiques et mettez à jour vos coordonnées ou votre mot de passe.
+                  {t('my_profile_sub')}
                 </p>
               </div>
 
@@ -668,7 +668,7 @@ export default function StudentDashboard() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-[11px] font-semibold text-neutral-500 uppercase tracking-wider mb-1">
-                      Nom complet
+                      {t('full_name')}
                     </label>
                     <input
                       type="text"
@@ -679,7 +679,7 @@ export default function StudentDashboard() {
                   </div>
                   <div>
                     <label className="block text-[11px] font-semibold text-neutral-500 uppercase tracking-wider mb-1">
-                      Matricule
+                      {t('col_matricule')}
                     </label>
                     <input
                       type="text"
@@ -690,7 +690,7 @@ export default function StudentDashboard() {
                   </div>
                   <div>
                     <label className="block text-[11px] font-semibold text-neutral-500 uppercase tracking-wider mb-1">
-                      Adresse e-mail
+                      {t('email_label')}
                     </label>
                     <div className="relative">
                       <Mail className="w-3.5 h-3.5 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -705,7 +705,7 @@ export default function StudentDashboard() {
                   </div>
                   <div>
                     <label className="block text-[11px] font-semibold text-neutral-500 uppercase tracking-wider mb-1">
-                      Téléphone
+                      {t('phone_label')}
                     </label>
                     <div className="relative">
                       <Phone className="w-3.5 h-3.5 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -724,12 +724,12 @@ export default function StudentDashboard() {
                 <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-bold text-neutral-900 dark:text-white">
                     <Lock className="w-4 h-4 text-neutral-500" />
-                    <span>Modifier le mot de passe (optionnel)</span>
+                    <span>{t('change_password_opt')}</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[11px] text-neutral-500 mb-1">Mot de passe actuel</label>
+                      <label className="block text-[11px] text-neutral-500 mb-1">{t('current_password')}</label>
                       <div className="relative">
                         <input
                           type={showCurrentPassword ? 'text' : 'password'}
@@ -749,7 +749,7 @@ export default function StudentDashboard() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] text-neutral-500 mb-1">Nouveau mot de passe</label>
+                      <label className="block text-[11px] text-neutral-500 mb-1">{t('new_password')}</label>
                       <div className="relative">
                         <input
                           type={showNewPassword ? 'text' : 'password'}
@@ -769,7 +769,7 @@ export default function StudentDashboard() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] text-neutral-500 mb-1">Confirmer le mot de passe</label>
+                      <label className="block text-[11px] text-neutral-500 mb-1">{t('confirm_password')}</label>
                       <input
                         type={showNewPassword ? 'text' : 'password'}
                         value={passwordConfirmation}
@@ -788,7 +788,7 @@ export default function StudentDashboard() {
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition cursor-pointer disabled:opacity-50"
                   >
                     <Save className="w-3.5 h-3.5" />
-                    <span>{savingProfile ? 'Enregistrement...' : 'Enregistrer les modifications'}</span>
+                    <span>{savingProfile ? t('saving') : t('save_changes')}</span>
                   </button>
                 </div>
               </form>

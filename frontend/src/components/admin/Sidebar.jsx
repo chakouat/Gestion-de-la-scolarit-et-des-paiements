@@ -9,6 +9,7 @@ import {
   CreditCard,
   FileText,
   Bell,
+  Archive,
   User,
   LogOut,
 } from 'lucide-react'
@@ -46,6 +47,7 @@ export default function Sidebar({
     { id: 'payments', label: t('nav_payments'), icon: CreditCard },
     { id: 'receipts', label: t('nav_receipts'), icon: FileText },
     { id: 'reminders', label: t('nav_reminders'), icon: Bell },
+    { id: 'archives', label: t('nav_archives'), icon: Archive },
   ]
 
   // Extraire les initiales (ex: Bilal EL AZZAM -> BE)
@@ -64,24 +66,25 @@ export default function Sidebar({
         } ${collapsed ? 'w-18' : 'w-64'
         } bg-white dark:bg-[#0a0a0a] border-neutral-200 dark:border-neutral-800`}
     >
-      {/* 1. Haut de la sidebar : Logo dans son cadre & Nom de l'app */}
+      {/* 1. Haut de la sidebar : Bouton complet Logo + Nom de l'app */}
       <div>
-        <div className="h-12 flex items-center px-4">
-          <div
-            className="flex items-center gap-3 overflow-hidden cursor-pointer"
+        <div className="px-3 pt-3 pb-2">
+          <button
+            type="button"
             onClick={() => setActiveTab('dashboard')}
+            title={t('app_name')}
+            className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/80 dark:bg-neutral-900/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-800/80 transition cursor-pointer ${
+              collapsed ? 'justify-center px-0' : ''
+            }`}
           >
-            {/* Cadre du logo */}
-            <div className="h-9 w-9 rounded-xl border border-neutral-300 dark:border-neutral-800/80 bg-neutral-100 dark:bg-neutral-900/90 flex items-center justify-center shrink-0 p-1.5 shadow-2xs">
-              <img src={appLogo} alt="Nexoria" className="h-full w-auto object-contain" />
-            </div>
+            <img src={appLogo} alt="Nexoria" className="h-6 w-6 object-contain shrink-0" />
 
             {!collapsed && (
-              <span className="font-semibold text-sm tracking-tight text-neutral-800 dark:text-neutral-200">
+              <span className="font-semibold text-sm tracking-tight text-neutral-800 dark:text-neutral-200 truncate">
                 {t('app_name')}
               </span>
             )}
-          </div>
+          </button>
         </div>
 
         {/* 2. Menu de navigation principal */}
@@ -126,7 +129,7 @@ export default function Sidebar({
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer"
             >
               <User className="w-4 h-4 text-neutral-500" />
-              <span>Mon profil</span>
+              <span>{t('my_profile')}</span>
             </button>
 
             <div className="h-px bg-neutral-200 dark:bg-neutral-800 my-1" />
@@ -140,7 +143,7 @@ export default function Sidebar({
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
-              <span>Déconnexion</span>
+              <span>{t('logout')}</span>
             </button>
           </div>
         )}
@@ -150,7 +153,7 @@ export default function Sidebar({
           onClick={() => setProfileMenuOpen(!profileMenuOpen)}
           className={`flex items-center gap-3 p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-900/70 transition cursor-pointer select-none ${collapsed ? 'justify-center' : ''
             }`}
-          title="Mon compte"
+          title={t('my_account')}
         >
           <div className="w-9 h-9 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-bold flex items-center justify-center shrink-0">
             {initials}
@@ -159,10 +162,10 @@ export default function Sidebar({
           {!collapsed && (
             <div className="flex-1 min-w-0 text-left">
               <p className="text-xs font-semibold text-neutral-900 dark:text-white truncate">
-                {user?.nom_complet || 'Bilal EL AZZAM'}
+                {user?.nom_complet || 'Admin'}
               </p>
               <p className="text-[11px] text-neutral-500 truncate capitalize">
-                {user?.role || 'Administrateur'}
+                {t('role_admin')}
               </p>
             </div>
           )}

@@ -145,10 +145,10 @@ export default function RemindersManagement() {
             <div className="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
               <Bell className="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
             </div>
-            Gestion des Relances
+            {t('reminders_title')}
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Suivi des échéances impayées, calcul des retards et envoi des notifications aux étudiants.
+            {t('reminders_desc')}
           </p>
         </div>
 
@@ -174,33 +174,30 @@ export default function RemindersManagement() {
           <button
             type="button"
             onClick={() => setFilter('')}
-            className={`px-3 py-2 text-xs font-medium rounded-xl border transition cursor-pointer ${
-              filter === ''
-                ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-transparent'
-                : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
-            }`}
+            className={`px-3 py-2 text-xs font-medium rounded-xl border transition cursor-pointer ${filter === ''
+              ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-transparent'
+              : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+              }`}
           >
             Toutes
           </button>
           <button
             type="button"
             onClick={() => setFilter('en_retard')}
-            className={`px-3 py-2 text-xs font-medium rounded-xl border transition cursor-pointer ${
-              filter === 'en_retard'
-                ? 'bg-red-600 text-white border-transparent'
-                : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
-            }`}
+            className={`px-3 py-2 text-xs font-medium rounded-xl border transition cursor-pointer ${filter === 'en_retard'
+              ? 'bg-red-600 text-white border-transparent'
+              : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+              }`}
           >
             En retard
           </button>
           <button
             type="button"
             onClick={() => setFilter('urgent')}
-            className={`px-3 py-2 text-xs font-medium rounded-xl border transition cursor-pointer ${
-              filter === 'urgent'
-                ? 'bg-amber-600 text-white border-transparent'
-                : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
-            }`}
+            className={`px-3 py-2 text-xs font-medium rounded-xl border transition cursor-pointer ${filter === 'urgent'
+              ? 'bg-amber-600 text-white border-transparent'
+              : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+              }`}
           >
             Urgentes (&lt; 7 jours)
           </button>

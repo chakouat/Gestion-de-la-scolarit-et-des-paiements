@@ -216,7 +216,7 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 text-xs font-semibold hover:bg-neutral-800 dark:hover:bg-neutral-200 transition cursor-pointer shadow-sm shrink-0"
         >
           <Plus className="w-4 h-4" />
-          <span>Ajouter un paiement</span>
+          <span>{t('record_payment')}</span>
         </button>
       </div>
 

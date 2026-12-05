@@ -66,9 +66,13 @@ class StudentController extends Controller
             $query->where('niveau', $niveau);
         }
 
-        // Filtre par statut (actif / inactif)
+        // Filtre par statut : par défaut on exclut les étudiants archivés de la liste principale
         if ($statut = $request->input('statut')) {
             $query->where('statut', $statut);
+        } elseif (!$request->boolean('include_archived')) {
+            $query->where(function ($q) {
+                $q->whereNull('statut')->orWhere('statut', '!=', 'archive');
+            });
         }
 
         $perPage = max(1, min(100, (int) $request->input('per_page', 10)));
@@ -225,9 +229,10 @@ class StudentController extends Controller
                 'statut' => 'actif',
             ]);
 
-            // 5. Envoi automatique de l'email de bienvenue ZEN avec les identifiants
+            // 5. Envoi automatique de l'email de bienvenue avec les identifiants
             $frontendUrl = config('app.frontend_url', 'http://localhost:5173');
             $emailSent = false;
+            $emailError = null;
             try {
                 Mail::to($user->email)->send(new StudentWelcomeMail(
                     $user,
@@ -237,17 +242,21 @@ class StudentController extends Controller
                 ));
                 $emailSent = true;
             } catch (\Throwable $e) {
-                Log::warning("Échec de l'envoi de l'email de bienvenue ZEN à {$user->email}: " . $e->getMessage());
+                $emailError = $e->getMessage();
+                Log::warning("Échec de l'envoi de l'email de bienvenue à {$user->email}: " . $emailError);
             }
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'Étudiant ajouté avec succès. Son compte a été créé et un email contenant ses identifiants lui a été envoyé.',
+                'message' => $emailSent
+                    ? 'Étudiant ajouté avec succès. Un email contenant ses identifiants lui a été envoyé.'
+                    : 'Étudiant ajouté avec succès, mais l\'envoi de l\'email a échoué (vérifiez la configuration SMTP).',
                 'data' => [
                     'etudiant' => $etudiant->load(['user', 'formation', 'niveauRelation']),
                     'username' => $user->email,
                     'temp_password' => $tempPassword,
                     'email_sent' => $emailSent,
+                    'email_error' => $emailError,
                     'activation_link' => "{$frontendUrl}/activate/{$activationToken}",
                 ],
             ], 201);
