@@ -22,6 +22,7 @@ import {
   Clock,
   Sparkles,
 } from 'lucide-react'
+import StudentAutocomplete from '../common/StudentAutocomplete'
 
 export default function SchedulesManagement({ initialStudentId = null }) {
   const { t } = useLanguage()
@@ -65,7 +66,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
       }
     } catch (err) {
       console.error(err)
-      toast.error('Impossible de charger les échéanciers.')
+      toast.error(t('err_load_schedules'))
     } finally {
       setLoading(false)
     }
@@ -73,7 +74,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
 
   const fetchStudents = async () => {
     try {
-      const res = await api.get('/admin/students?per_page=100&sort=alphabetical')
+      const res = await api.get('/admin/students?per_page=100')
       if (res.data?.status === 'success') {
         setStudentsList(res.data.data.data || [])
       }
@@ -203,7 +204,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
     e.preventDefault()
 
     if (!preparedData) {
-      toast.error('Veuillez sélectionner un étudiant valide.')
+      toast.error(t('err_select_valid_student'))
       return
     }
 
@@ -238,7 +239,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
 
       const res = await api.post('/admin/schedules', payload)
       if (res.data?.status === 'success') {
-        toast.success('Échéancier généré et enregistré avec succès !')
+        toast.success(t('msg_schedule_generated'))
         setShowWizardModal(false)
         fetchSchedules()
       }
@@ -259,7 +260,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
         fetchSchedules()
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Erreur lors de la suppression.')
+      toast.error(err.response?.data?.message || t('err_delete_generic'))
     }
   }
 
@@ -313,7 +314,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
           <input
             type="text"
-            placeholder="Rechercher par étudiant, matricule..."
+            placeholder={t('search_schedules_ph')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3.5 py-2 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-none"
@@ -325,11 +326,11 @@ export default function SchedulesManagement({ initialStudentId = null }) {
           onChange={(e) => setStatutFilter(e.target.value)}
           className="px-3 py-2 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 focus:outline-none"
         >
-          <option value="">Tous les statuts</option>
-          <option value="En cours">En cours</option>
-          <option value="Soldé">Soldé</option>
-          <option value="En retard">En retard</option>
-          <option value="En attente">En attente</option>
+          <option value="">{t('all_statuses')}</option>
+          <option value="En cours">{t('status_en_cours')}</option>
+          <option value="Soldé">{t('status_solde')}</option>
+          <option value="En retard">{t('status_en_retard')}</option>
+          <option value="En attente">{t('status_en_attente')}</option>
         </select>
       </div>
 
@@ -337,7 +338,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16 space-y-3">
           <div className="w-7 h-7 rounded-full border-2 border-neutral-900 dark:border-white border-t-transparent animate-spin" />
-          <p className="text-xs text-neutral-500">Chargement des échéanciers...</p>
+          <p className="text-xs text-neutral-500">{t('loading_schedules')}</p>
         </div>
       ) : schedules.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-800 p-12 text-center bg-white/40 dark:bg-neutral-950/40">
@@ -345,17 +346,17 @@ export default function SchedulesManagement({ initialStudentId = null }) {
             <CalendarDays className="w-6 h-6 text-neutral-400" />
           </div>
           <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">
-            Aucun échéancier trouvé
+            {t('no_schedule_found')}
           </h3>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-sm mx-auto">
-            Générez un nouvel échéancier en sélectionnant un étudiant. Les frais de sa formation et de son niveau seront automatiquement récupérés.
+            {t('no_schedule_desc')}
           </p>
           <button
             onClick={() => handleOpenWizard()}
             className="mt-4 px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs inline-flex items-center gap-2 hover:opacity-90 transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            Générer un échéancier
+            {t('btn_generate_schedule')}
           </button>
         </div>
       ) : (
@@ -364,14 +365,14 @@ export default function SchedulesManagement({ initialStudentId = null }) {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-neutral-200 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-neutral-900/50 text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">
-                  <th className="py-3 px-4">Étudiant</th>
-                  <th className="py-3 px-4">Formation & Niveau</th>
-                  <th className="py-3 px-4">Total Frais</th>
-                  <th className="py-3 px-4">Total Payé</th>
-                  <th className="py-3 px-4">Reste à payer</th>
-                  <th className="py-3 px-4 text-center">Tranches</th>
-                  <th className="py-3 px-4 text-center">Statut</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">{t('col_student')}</th>
+                  <th className="py-3 px-4">{t('program_and_level')}</th>
+                  <th className="py-3 px-4">{t('total_fees')}</th>
+                  <th className="py-3 px-4">{t('total_collected')}</th>
+                  <th className="py-3 px-4">{t('col_remaining')}</th>
+                  <th className="py-3 px-4 text-center">{t('col_tranches_count')}</th>
+                  <th className="py-3 px-4 text-center">{t('col_status')}</th>
+                  <th className="py-3 px-4 text-right">{t('col_actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800/60 text-xs">
@@ -479,10 +480,10 @@ export default function SchedulesManagement({ initialStudentId = null }) {
               <div>
                 <h2 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-emerald-500" />
-                  Générer un échéancier de scolarité
+                  {t('modal_generate_schedule_title')}
                 </h2>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Récupération dynamique des frais selon l'inscription de l'étudiant
+                  {t('modal_generate_schedule_sub')}
                 </p>
               </div>
               <button
@@ -494,36 +495,19 @@ export default function SchedulesManagement({ initialStudentId = null }) {
             </div>
 
             <form onSubmit={handleSaveSchedule} className="space-y-5 mt-4">
-              {/* ÉTAPE 1 : SÉLECTION DE L'ÉTUDIANT */}
+              {/* ÉTAPE 1 : SÉLECTION DE L'ÉTUDIANT (Auto-select avec recherche, trié par date de création décroissante) */}
               <div className="space-y-2">
                 <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
-                  Étape 1 &bull; Sélectionner l'étudiant <span className="text-red-500">*</span>
+                  {t('sched_step_1')} <span className="text-red-500">*</span>
                 </label>
 
-                <select
-                  required
+                <StudentAutocomplete
+                  students={studentsList}
                   value={selectedStudentId}
-                  onChange={(e) => handlePrepareStudent(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 focus:outline-none font-medium"
-                >
-                  <option value="" disabled>
-                    -- Choisissez un étudiant dans la liste --
-                  </option>
-                  {sortedStudents.map((stu) => {
-                    const nom = (stu.nom || stu.user?.nom || '').toUpperCase()
-                    const prenom = stu.prenom || stu.user?.prenom || ''
-                    const nomComplet = (stu.nom_complet || `${nom} ${prenom}`).trim() || 'Étudiant'
-                    const matricule = stu.numero_etudiant || ''
-                    const formation = stu.formation_nom || stu.filiere || 'Formation'
-                    const niveau = stu.niveau_nom || stu.niveau || 'Niveau'
-
-                    return (
-                      <option key={stu.id} value={stu.id}>
-                        {nomComplet} &bull; Matricule: {matricule} ({formation} - {niveau})
-                      </option>
-                    )
-                  })}
-                </select>
+                  onChange={(id) => handlePrepareStudent(id)}
+                  placeholder={t('ph_search_student_auto')}
+                  required
+                />
               </div>
 
               {/* CHARGEMENT DES FRAIS DE L'ÉTUDIANT */}
@@ -531,7 +515,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                 <div className="p-6 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 flex items-center justify-center gap-3">
                   <div className="w-5 h-5 rounded-full border-2 border-emerald-500 border-t-transparent animate-spin" />
                   <span className="text-xs text-neutral-600 dark:text-neutral-400 font-medium">
-                    Récupération de la formation, du niveau et calcul des frais...
+                    {t('loading_student_fees')}
                   </span>
                 </div>
               )}
@@ -541,7 +525,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                 <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs space-y-1.5">
                   <div className="flex items-center gap-2 font-bold">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
-                    <span>Attention</span>
+                    <span>{t('warning_label')}</span>
                   </div>
                   <p>{prepareError}</p>
                 </div>
@@ -559,7 +543,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                       </span>
                       <span className="text-xs text-neutral-400">&bull;</span>
                       <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
-                        Niveau : {preparedData.niveau.nom}
+                        {t('label_level_colon')} {preparedData.niveau.nom}
                       </span>
                     </div>
 
@@ -572,7 +556,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                     <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4 shrink-0" />
                       <span>
-                        Un échéancier (#{preparedData.existing_id}) est déjà enregistré pour cet étudiant pour l'année {preparedData.annee_scolaire}.
+                        {t('sched_already_exists')} {preparedData.annee_scolaire} (#{preparedData.existing_id}).
                       </span>
                     </div>
                   )}
@@ -580,9 +564,9 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                   {/* Tableau des frais récupérés automatiquement depuis la page Frais */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
-                      <span>Étape 4 &bull; Frais récupérés automatiquement</span>
+                      <span>{t('sched_step_4')}</span>
                       <span className="text-emerald-600 dark:text-emerald-400">
-                        {preparedData.nb_frais} frais appliqué(s)
+                        {preparedData.nb_frais} {t('fees_applied_count')}
                       </span>
                     </div>
 
@@ -590,8 +574,8 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                       <table className="w-full text-left">
                         <thead className="bg-neutral-50 dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 text-neutral-500 font-semibold text-[11px]">
                           <tr>
-                            <th className="py-2 px-3">Type de frais</th>
-                            <th className="py-2 px-3 text-right">Montant</th>
+                            <th className="py-2 px-3">{t('col_fee_type')}</th>
+                            <th className="py-2 px-3 text-right">{t('col_amount')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800/60">
@@ -609,7 +593,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                         <tfoot className="bg-neutral-50 dark:bg-neutral-900 font-bold border-t border-neutral-200 dark:border-neutral-800">
                           <tr>
                             <td className="py-2.5 px-3 text-neutral-900 dark:text-white">
-                              TOTAL GÉNÉRAL À RÉPARTIR
+                              {t('total_to_split')}
                             </td>
                             <td className="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400 text-sm">
                               {formatMoney(preparedData.total_montant)}
@@ -624,7 +608,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                   <div className="space-y-3 pt-2 border-t border-neutral-200 dark:border-neutral-800">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
-                        Étape 5 &bull; Répartition des tranches ({tranches.length})
+                        {t('sched_step_5')} ({tranches.length})
                       </label>
 
                       <div className="flex items-center gap-2">
@@ -641,7 +625,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                                   : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
                               }`}
                             >
-                              {nb} {nb === 1 ? 'fois' : 'tranches'}
+                              {nb} {nb === 1 ? t('once_label') : t('tranches_label')}
                             </button>
                           ))}
                         </div>
@@ -652,7 +636,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                           className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-neutral-900 text-white dark:bg-white dark:text-black hover:opacity-90 flex items-center gap-1"
                         >
                           <Plus className="w-3 h-3" />
-                          Ajouter
+                          {t('add')}
                         </button>
                       </div>
                     </div>
@@ -670,7 +654,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
 
                           <div className="flex-1">
                             <label className="block text-[10px] text-neutral-500 mb-0.5">
-                              Montant tranche (MAD)
+                              {t('tranche_amount_mad')}
                             </label>
                             <input
                               type="number"
@@ -689,7 +673,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
 
                           <div className="flex-1">
                             <label className="block text-[10px] text-neutral-500 mb-0.5">
-                              Date d'échéance
+                              {t('due_date_input')}
                             </label>
                             <input
                               type="date"
@@ -709,7 +693,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                               type="button"
                               onClick={() => handleRemoveTranche(idx)}
                               className="p-1.5 text-neutral-400 hover:text-red-500 rounded-lg transition self-end mb-1"
-                              title="Supprimer cette tranche"
+                              title={t('remove_tranche')}
                             >
                               <X className="w-4 h-4" />
                             </button>
@@ -732,13 +716,13 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                         ) : (
                           <AlertCircle className="w-4 h-4 shrink-0" />
                         )}
-                        <span>Somme des tranches : {formatMoney(sumTranches)}</span>
+                        <span>{t('sum_tranches')} {formatMoney(sumTranches)}</span>
                       </div>
                       <div>
                         {isBalanced ? (
-                          <span>Équilibré (Total: {formatMoney(totalFees)})</span>
+                          <span>{t('balanced_label')} ({t('total_short')}: {formatMoney(totalFees)})</span>
                         ) : (
-                          <span>Écart : {formatMoney(sumTranches - totalFees)}</span>
+                          <span>{t('diff_label')} {formatMoney(sumTranches - totalFees)}</span>
                         )}
                       </div>
                     </div>
@@ -753,14 +737,14 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                   onClick={() => setShowWizardModal(false)}
                   className="px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 font-semibold text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 >
-                  Annuler
+                  {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || !preparedData || !isBalanced || preparedData.has_existing}
                   className="px-5 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs hover:opacity-90 transition disabled:opacity-50 cursor-pointer flex items-center gap-2"
                 >
-                  {submitting ? 'Génération en cours...' : 'Confirmer et générer l\'échéancier'}
+                  {submitting ? t('generating') : t('btn_confirm_schedule')}
                 </button>
               </div>
             </form>
@@ -775,7 +759,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
             <div className="flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-neutral-800">
               <div>
                 <h3 className="font-bold text-sm text-neutral-900 dark:text-white">
-                  Échéancier #{selectedSchedule.id} &bull; {selectedSchedule.etudiant_nom}
+                  {t('sched_detail_prefix')}{selectedSchedule.id} &bull; {selectedSchedule.etudiant_nom}
                 </h3>
                 <p className="text-xs text-neutral-400">
                   {selectedSchedule.formation_nom} - {selectedSchedule.niveau_nom} ({selectedSchedule.annee_scolaire})
@@ -793,19 +777,19 @@ export default function SchedulesManagement({ initialStudentId = null }) {
               {/* Synthèse financière */}
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="p-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900">
-                  <div className="text-[10px] text-neutral-500 font-bold uppercase">Total</div>
+                  <div className="text-[10px] text-neutral-500 font-bold uppercase">{t('total_short')}</div>
                   <div className="font-bold text-neutral-900 dark:text-white mt-1">
                     {formatMoney(selectedSchedule.montant_total)}
                   </div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30">
-                  <div className="text-[10px] text-emerald-600 font-bold uppercase">Payé</div>
+                  <div className="text-[10px] text-emerald-600 font-bold uppercase">{t('paid_short')}</div>
                   <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-1">
                     {formatMoney(selectedSchedule.montant_paye)}
                   </div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30">
-                  <div className="text-[10px] text-amber-600 font-bold uppercase">Reste</div>
+                  <div className="text-[10px] text-amber-600 font-bold uppercase">{t('remaining_short')}</div>
                   <div className="font-bold text-amber-600 dark:text-amber-400 mt-1">
                     {formatMoney(selectedSchedule.reste_a_payer)}
                   </div>
@@ -816,7 +800,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
               {selectedSchedule.details_frais && selectedSchedule.details_frais.length > 0 && (
                 <div className="p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 space-y-1.5">
                   <div className="font-bold text-[11px] text-neutral-500 uppercase tracking-wider">
-                    Frais constitutifs (Instantané)
+                    {t('constitutive_fees')}
                   </div>
                   <div className="space-y-1">
                     {selectedSchedule.details_frais.map((f, idx) => (
@@ -832,7 +816,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
               {/* Liste des tranches */}
               <div className="space-y-2">
                 <div className="font-bold text-[11px] text-neutral-500 uppercase tracking-wider">
-                  Tranches programmées ({selectedSchedule.echeances?.length || 0})
+                  {t('scheduled_tranches')} ({selectedSchedule.echeances?.length || 0})
                 </div>
                 <div className="space-y-1.5 max-h-60 overflow-y-auto">
                   {selectedSchedule.echeances?.map((ech, idx) => (
@@ -842,10 +826,10 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                     >
                       <div>
                         <div className="font-semibold text-neutral-900 dark:text-white">
-                          Tranche #{idx + 1} &bull; {formatMoney(ech.montant)}
+                          {t('tranche_prefix')}{idx + 1} &bull; {formatMoney(ech.montant)}
                         </div>
                         <div className="text-[11px] text-neutral-400">
-                          Échéance au {ech.date_limite}
+                          {t('due_on_label')} {ech.date_limite}
                         </div>
                       </div>
 
@@ -859,7 +843,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                               : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
                           }`}
                         >
-                          {ech.statut}
+                          {ech.statut === 'Payé' ? t('status_paye') : ech.statut === 'En retard' ? t('status_en_retard') : t('status_en_attente')}
                         </span>
                       </div>
                     </div>
@@ -874,7 +858,7 @@ export default function SchedulesManagement({ initialStudentId = null }) {
                 onClick={() => setShowDetailModal(false)}
                 className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs"
               >
-                Fermer
+                {t('close')}
               </button>
             </div>
           </div>

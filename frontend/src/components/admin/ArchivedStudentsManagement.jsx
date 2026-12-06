@@ -55,7 +55,7 @@ export default function ArchivedStudentsManagement() {
       })
     } catch (err) {
       console.error('Erreur chargement étudiants archivés:', err)
-      toast.error('Impossible de charger la liste des étudiants archivés.')
+      toast.error(t('err_load_archived'))
     } finally {
       setLoading(false)
     }
@@ -76,11 +76,11 @@ export default function ArchivedStudentsManagement() {
     try {
       const res = await api.patch(`/admin/students/${student.id}/toggle-status`)
       if (res.data?.status === 'success') {
-        toast.success(res.data.message || 'Étudiant réactivé avec succès.')
+        toast.success(res.data.message || t('msg_student_restored'))
         fetchArchivedStudents(pagination.current_page)
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Erreur lors de la réactivation.')
+      toast.error(err.response?.data?.message || t('err_restore_student'))
     }
   }
 
@@ -110,7 +110,7 @@ export default function ArchivedStudentsManagement() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher un étudiant archivé par nom, matricule ou email..."
+            placeholder={t('search_reminders_ph')}
             className="w-full pl-10 pr-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-900 dark:text-white focus:outline-none"
           />
         </div>
@@ -120,7 +120,7 @@ export default function ArchivedStudentsManagement() {
           onChange={(e) => setFormationFilter(e.target.value)}
           className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] text-xs text-neutral-700 dark:text-neutral-300 focus:outline-none cursor-pointer"
         >
-          <option value="">Toutes les formations</option>
+          <option value="">{t('all_formations')}</option>
           {formations.map((f) => (
             <option key={f.id} value={f.id}>
               {f.nom}
@@ -148,13 +148,13 @@ export default function ArchivedStudentsManagement() {
               {loading ? (
                 <tr>
                   <td colSpan="7" className="text-center py-12 text-neutral-500">
-                    Chargement des archives...
+                    {t('loading_archives')}
                   </td>
                 </tr>
               ) : students.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="text-center py-12 text-neutral-500">
-                    Aucun étudiant archivé pour le moment.
+                    {t('no_archived_student')}
                   </td>
                 </tr>
               ) : (
@@ -224,7 +224,7 @@ export default function ArchivedStudentsManagement() {
                 onClick={() => fetchArchivedStudents(pagination.current_page - 1)}
                 className="px-3 py-1 rounded-lg border border-neutral-200 dark:border-neutral-800 disabled:opacity-40 cursor-pointer"
               >
-                Précédent
+                {t('prev_page')}
               </button>
               <button
                 type="button"
@@ -232,7 +232,7 @@ export default function ArchivedStudentsManagement() {
                 onClick={() => fetchArchivedStudents(pagination.current_page + 1)}
                 className="px-3 py-1 rounded-lg border border-neutral-200 dark:border-neutral-800 disabled:opacity-40 cursor-pointer"
               >
-                Suivant
+                {t('next_page')}
               </button>
             </div>
           </div>
@@ -247,7 +247,7 @@ export default function ArchivedStudentsManagement() {
               <div className="flex items-center gap-2">
                 <GraduationCap className="w-4 h-4 text-amber-500" />
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white">
-                  Dossier Archivé
+                  {t('modal_archived_profile_title')}
                 </h3>
               </div>
               <button
@@ -261,11 +261,11 @@ export default function ArchivedStudentsManagement() {
 
             <div className="space-y-2.5 text-xs">
               <div className="flex justify-between py-1.5 border-b border-neutral-100 dark:border-neutral-800">
-                <span className="text-neutral-500">Nom complet</span>
+                <span className="text-neutral-500">{t('label_full_name')}</span>
                 <span className="font-bold text-neutral-900 dark:text-white">{selectedStudent.nom_complet}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-neutral-100 dark:border-neutral-800">
-                <span className="text-neutral-500">Matricule</span>
+                <span className="text-neutral-500">{t('col_matricule')}</span>
                 <span className="font-mono font-bold text-neutral-900 dark:text-white">{selectedStudent.numero_etudiant}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-neutral-100 dark:border-neutral-800">
@@ -273,21 +273,21 @@ export default function ArchivedStudentsManagement() {
                 <span className="text-neutral-800 dark:text-neutral-200">{selectedStudent.email}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-neutral-100 dark:border-neutral-800">
-                <span className="text-neutral-500">Formation & Niveau</span>
+                <span className="text-neutral-500">{t('program_and_level')}</span>
                 <span className="font-medium text-neutral-900 dark:text-white">
                   {selectedStudent.formation_nom || selectedStudent.filiere} - {selectedStudent.niveau_nom || selectedStudent.niveau}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-neutral-100 dark:border-neutral-800">
-                <span className="text-neutral-500">Total Frais</span>
+                <span className="text-neutral-500">{t('label_total_fees')}</span>
                 <span className="font-bold text-neutral-900 dark:text-white">{formatMoney(selectedStudent.total_frais)}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-neutral-100 dark:border-neutral-800">
-                <span className="text-neutral-500">Total Payé</span>
+                <span className="text-neutral-500">{t('col_paid_amount')}</span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatMoney(selectedStudent.total_paye)}</span>
               </div>
               <div className="flex justify-between py-1.5">
-                <span className="text-neutral-500">Reste à payer</span>
+                <span className="text-neutral-500">{t('col_remaining')}</span>
                 <span className="font-bold text-amber-600 dark:text-amber-400">{formatMoney(selectedStudent.reste_a_payer)}</span>
               </div>
             </div>
@@ -298,7 +298,7 @@ export default function ArchivedStudentsManagement() {
                 onClick={() => setSelectedStudent(null)}
                 className="px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 cursor-pointer"
               >
-                Fermer
+                {t('close')}
               </button>
               <button
                 type="button"
@@ -310,7 +310,7 @@ export default function ArchivedStudentsManagement() {
                 className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition flex items-center gap-1.5 cursor-pointer"
               >
                 <ArchiveRestore className="w-3.5 h-3.5" />
-                <span>Réactiver</span>
+                <span>{t('btn_reactivate')}</span>
               </button>
             </div>
           </div>

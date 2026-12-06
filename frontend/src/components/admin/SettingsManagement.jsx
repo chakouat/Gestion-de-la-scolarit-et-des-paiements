@@ -53,17 +53,17 @@ export default function SettingsManagement() {
     setErrorMsg('')
 
     if (password && password.length < 8) {
-      setErrorMsg('Le nouveau mot de passe doit comporter au moins 8 caractères.')
+      setErrorMsg(t('err_pwd_min_8'))
       return
     }
 
     if (password && password !== passwordConfirmation) {
-      setErrorMsg('La confirmation du nouveau mot de passe ne correspond pas.')
+      setErrorMsg(t('err_pwd_mismatch'))
       return
     }
 
     if (password && !currentPassword) {
-      setErrorMsg('Veuillez saisir votre mot de passe actuel pour le modifier.')
+      setErrorMsg(t('err_current_pwd_req'))
       return
     }
 
@@ -85,18 +85,18 @@ export default function SettingsManagement() {
       const res = await api.put('/profile', payload)
       if (res.data?.status === 'success') {
         updateUser(res.data.user)
-        toast.success('Paramètres mis à jour')
+        toast.success(t('msg_settings_updated'))
         setCurrentPassword('')
         setPassword('')
         setPasswordConfirmation('')
       } else {
-        const err = res.data?.message || 'Erreur lors de la mise à jour.'
+        const err = res.data?.message || t('err_update_generic')
         setErrorMsg(err)
         toast.error(err)
       }
     } catch (err) {
       console.error(err)
-      const msg = err.response?.data?.message || err.response?.data?.errors?.current_password?.[0] || 'Erreur lors de la mise à jour.'
+      const msg = err.response?.data?.message || err.response?.data?.errors?.current_password?.[0] || t('err_update_generic')
       setErrorMsg(msg)
     } finally {
       setLoading(false)
@@ -135,43 +135,43 @@ export default function SettingsManagement() {
               <User className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">Informations Générales</h3>
-              <p className="text-[11px] text-neutral-500">Nom complet et coordonnées de contact</p>
+              <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">{t('general_info_title')}</h3>
+              <p className="text-[11px] text-neutral-500">{t('general_info_sub')}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Prénom
+                {t('first_name_label')}
               </label>
               <input
                 type="text"
                 required
                 value={prenom}
                 onChange={(e) => setPrenom(e.target.value)}
-                placeholder="Votre prénom"
+                placeholder={t('ph_your_first_name')}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-600"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Nom
+                {t('last_name_label')}
               </label>
               <input
                 type="text"
                 required
                 value={nom}
                 onChange={(e) => setNom(e.target.value)}
-                placeholder="Votre nom"
+                placeholder={t('ph_your_last_name')}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-600"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Adresse e-mail
+                {t('email_label')}
               </label>
               <div className="relative">
                 <input
@@ -188,7 +188,7 @@ export default function SettingsManagement() {
 
             <div>
               <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Numéro de téléphone
+                {t('phone_number_label')}
               </label>
               <div className="relative">
                 <input
@@ -211,15 +211,15 @@ export default function SettingsManagement() {
               <KeyRound className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">Sécurité & Mot de passe</h3>
-              <p className="text-[11px] text-neutral-500">Laissez ces champs vides si vous ne souhaitez pas modifier votre mot de passe</p>
+              <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">{t('security_pwd_title')}</h3>
+              <p className="text-[11px] text-neutral-500">{t('security_pwd_sub')}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Mot de passe actuel
+                {t('current_pwd_label')}
               </label>
               <div className="relative">
                 <input
@@ -241,14 +241,14 @@ export default function SettingsManagement() {
 
             <div>
               <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Nouveau mot de passe
+                {t('new_pwd_label')}
               </label>
               <div className="relative">
                 <input
                   type={showNewPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min. 8 caractères"
+                  placeholder={t('ph_min_8_chars')}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-600"
                 />
                 <button
@@ -263,13 +263,13 @@ export default function SettingsManagement() {
 
             <div>
               <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Confirmer le mot de passe
+                {t('confirm_pwd_label')}
               </label>
               <input
                 type={showNewPassword ? 'text' : 'password'}
                 value={passwordConfirmation}
                 onChange={(e) => setPasswordConfirmation(e.target.value)}
-                placeholder="Répétez le mot de passe"
+                placeholder={t('ph_repeat_pwd')}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-600"
               />
             </div>
@@ -286,12 +286,12 @@ export default function SettingsManagement() {
             {loading ? (
               <>
                 <div className="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" />
-                <span>Enregistrement...</span>
+                <span>{t('saving')}</span>
               </>
             ) : (
               <>
                 <Save className="w-3.5 h-3.5" />
-                <span>Enregistrer les modifications</span>
+                <span>{t('btn_save_changes')}</span>
               </>
             )}
           </button>

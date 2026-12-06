@@ -351,7 +351,7 @@ export default function DashboardOverview({ data: initialData, loading: initialL
           </div>
           <button
             type="button"
-            onClick={() => handleNav('installments')}
+            onClick={() => handleNav('schedules')}
             className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
           >
             {t('see_all')} <ChevronRight className="w-3.5 h-3.5" />

@@ -18,6 +18,7 @@ import {
   Calendar,
   Sparkles,
 } from 'lucide-react'
+import SearchableSelect from '../common/SearchableSelect'
 
 export default function FeesManagement() {
   const { t } = useLanguage()
@@ -52,12 +53,12 @@ export default function FeesManagement() {
 
   // Suggestions rapides pour le nom du frais
   const feePresets = [
-    'Frais de scolarité',
-    'Frais d\'inscription & dossier',
-    'Frais d\'assurance obligatoire',
-    'Ateliers pratiques & certifications',
-    'Frais d\'encadrement PFE',
-    'Droits d\'examen & diplôme',
+    t('fee_preset_tuition'),
+    t('fee_preset_reg'),
+    t('fee_preset_ins'),
+    t('fee_preset_workshops'),
+    t('fee_preset_pfe'),
+    t('fee_preset_exam'),
   ]
 
   // 1. Chargement des données
@@ -77,7 +78,7 @@ export default function FeesManagement() {
       }
     } catch (err) {
       console.error(err)
-      toast.error('Impossible de charger les frais de scolarité.')
+      toast.error(t('err_load_fees'))
     } finally {
       setLoading(false)
     }
@@ -195,10 +196,10 @@ export default function FeesManagement() {
 
       if (editingFee) {
         await api.put(`/admin/fees/${editingFee.id}`, payload)
-        toast.success('Frais mis à jour avec succès.')
+        toast.success(t('msg_fee_updated'))
       } else {
         await api.post('/admin/fees', payload)
-        toast.success('Frais configuré avec succès.')
+        toast.success(t('msg_fee_created'))
       }
       setShowModal(false)
       fetchFees()
@@ -215,10 +216,10 @@ export default function FeesManagement() {
     if (!confirm('Êtes-vous sûr de vouloir supprimer ce frais de scolarité ?')) return
     try {
       const res = await api.delete(`/admin/fees/${id}`)
-      toast.success(res.data?.message || 'Frais supprimé avec succès.')
+      toast.success(res.data?.message || t('msg_fee_deleted'))
       fetchFees()
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Impossible de supprimer ce frais.')
+      toast.error(err.response?.data?.message || t('err_delete_fee'))
     }
   }
 
@@ -261,7 +262,7 @@ export default function FeesManagement() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
           <input
             type="text"
-            placeholder="Rechercher par nom de frais, formation..."
+            placeholder={t('search_fees_ph')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3.5 py-2 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-none"
@@ -279,7 +280,7 @@ export default function FeesManagement() {
             }}
             className="px-3 py-2 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 focus:outline-none"
           >
-            <option value="all">Toutes les formations</option>
+            <option value="all">{t('all_formations')}</option>
             {formations.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.nom}
@@ -296,7 +297,7 @@ export default function FeesManagement() {
             onChange={(e) => setNiveauFilter(e.target.value)}
             className="px-3 py-2 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 focus:outline-none"
           >
-            <option value="all">Tous les niveaux</option>
+            <option value="all">{t('all_levels')}</option>
             {availableNiveauxForFilter.map((n) => (
               <option key={n.id} value={n.id}>
                 {n.nom} {n.formation ? `(${n.formation.nom})` : ''}
@@ -313,9 +314,9 @@ export default function FeesManagement() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-3 py-2 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 focus:outline-none"
           >
-            <option value="all">Tous les statuts</option>
-            <option value="actif">Actif uniquement</option>
-            <option value="inactif">Inactif uniquement</option>
+            <option value="all">{t('all_statuses')}</option>
+            <option value="actif">{t('filter_active_only')}</option>
+            <option value="inactif">{t('filter_inactive_only')}</option>
           </select>
         </div>
       </div>
@@ -324,7 +325,7 @@ export default function FeesManagement() {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16 space-y-3">
           <div className="w-7 h-7 rounded-full border-2 border-neutral-900 dark:border-white border-t-transparent animate-spin" />
-          <p className="text-xs text-neutral-500">Chargement des frais configurés...</p>
+          <p className="text-xs text-neutral-500">{t('loading_fees')}</p>
         </div>
       ) : fees.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-800 p-12 text-center bg-white/40 dark:bg-neutral-950/40">
@@ -332,17 +333,17 @@ export default function FeesManagement() {
             <DollarSign className="w-6 h-6 text-neutral-400" />
           </div>
           <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">
-            Aucun frais configuré
+            {t('no_fee_configured')}
           </h3>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-sm mx-auto">
-            Sélectionnez une formation et un niveau pour configurer les frais (scolarité, inscription...) qui seront utilisés lors de la génération automatique des échéanciers.
+            {t('no_fee_desc')}
           </p>
           <button
             onClick={handleOpenCreate}
             className="mt-4 px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs inline-flex items-center gap-2 hover:opacity-90 transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            Créer le premier frais
+            {t('btn_create_first_fee')}
           </button>
         </div>
       ) : (
@@ -351,13 +352,13 @@ export default function FeesManagement() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-neutral-200 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-neutral-900/50 text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">
-                  <th className="py-3 px-4">Nom du frais</th>
-                  <th className="py-3 px-4">Formation</th>
-                  <th className="py-3 px-4">Niveau</th>
-                  <th className="py-3 px-4">Année</th>
-                  <th className="py-3 px-4">Montant</th>
-                  <th className="py-3 px-4 text-center">Statut</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">{t('col_fee_name')}</th>
+                  <th className="py-3 px-4">{t('col_formation')}</th>
+                  <th className="py-3 px-4">{t('col_level')}</th>
+                  <th className="py-3 px-4">{t('col_year')}</th>
+                  <th className="py-3 px-4">{t('col_amount')}</th>
+                  <th className="py-3 px-4 text-center">{t('col_status')}</th>
+                  <th className="py-3 px-4 text-right">{t('col_actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800/60 text-xs">
@@ -458,7 +459,7 @@ export default function FeesManagement() {
             <div className="flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-neutral-800">
               <h2 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
                 <DollarSign className="w-5 h-5 text-emerald-500" />
-                {editingFee ? 'Modifier le frais de scolarité' : 'Configurer un nouveau frais'}
+                {editingFee ? t('modal_edit_fee_title') : t('modal_new_fee_title')}
               </h2>
               <button
                 onClick={() => setShowModal(false)}
@@ -476,66 +477,53 @@ export default function FeesManagement() {
                 </div>
               )}
 
-              {/* Sélection Formation */}
+              {/* Sélection Formation (Auto-select avec recherche, triée par date de création décroissante) */}
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                  1. Formation associée <span className="text-red-500">*</span>
+                  {t('fee_step_1_formation')} <span className="text-red-500">*</span>
                 </label>
-                <select
-                  required
+                <SearchableSelect
+                  items={formations}
                   value={formData.formation_id}
-                  onChange={(e) => {
-                    const nextFormId = e.target.value
-                    const matching = niveaux.filter(
-                      (n) => String(n.formation_id) === String(nextFormId) && n.statut === 'Active'
-                    )
+                  getLabel={(f) => `${f.nom}${f.statut === 'Inactive' ? ` (${t('status_inactive')})` : ''}`}
+                  placeholder={t('fee_search_formation_ph')}
+                  required
+                  onChange={(nextFormId) => {
+                    const matching = niveaux
+                      .filter((n) => String(n.formation_id) === String(nextFormId) && n.statut === 'Active')
+                      .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0))
                     setFormData({
                       ...formData,
                       formation_id: nextFormId,
                       niveau_id: matching.length > 0 ? String(matching[0].id) : '',
                     })
                   }}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 focus:outline-none"
-                >
-                  <option value="" disabled>
-                    Sélectionnez une formation...
-                  </option>
-                  {formations.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.nom} {f.statut === 'Inactive' ? '(Inactive)' : ''}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
 
-              {/* Sélection Niveau (en cascade) */}
+              {/* Sélection Niveau (en cascade, auto-select avec recherche, trié par date de création décroissante) */}
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                  2. Niveau académique associé <span className="text-red-500">*</span>
+                  {t('fee_step_2_level')} <span className="text-red-500">*</span>
                 </label>
-                <select
-                  required
-                  disabled={!formData.formation_id}
+                <SearchableSelect
+                  items={availableNiveauxForForm}
                   value={formData.niveau_id}
-                  onChange={(e) => setFormData({ ...formData, niveau_id: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 focus:outline-none disabled:opacity-50"
-                >
-                  <option value="" disabled>
-                    {!formData.formation_id
-                      ? 'Sélectionnez d\'abord une formation ci-dessus'
+                  disabled={!formData.formation_id}
+                  getLabel={(n) => n.nom}
+                  placeholder={
+                    !formData.formation_id
+                      ? t('fee_select_formation_above')
                       : availableNiveauxForForm.length === 0
-                      ? 'Aucun niveau actif trouvé pour cette formation'
-                      : 'Sélectionnez le niveau...'}
-                  </option>
-                  {availableNiveauxForForm.map((n) => (
-                    <option key={n.id} value={n.id}>
-                      {n.nom}
-                    </option>
-                  ))}
-                </select>
+                      ? t('fee_no_active_level')
+                      : t('fee_search_level_ph')
+                  }
+                  required
+                  onChange={(nextNiveauId) => setFormData({ ...formData, niveau_id: nextNiveauId })}
+                />
                 {formData.formation_id && availableNiveauxForForm.length === 0 && (
                   <p className="text-[11px] text-amber-500 mt-1">
-                    Cette formation ne possède aucun niveau actif. Créez d'abord un niveau dans l'onglet Niveaux.
+                    {t('fee_no_active_level_hint')}
                   </p>
                 )}
               </div>
@@ -543,12 +531,12 @@ export default function FeesManagement() {
               {/* Nom / Libellé du frais */}
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                  3. Nom du frais <span className="text-red-500">*</span>
+                  {t('fee_step_3_name')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Ex: Frais de scolarité, Frais d'inscription, Assurance..."
+                  placeholder={t('fee_name_ph')}
                   value={formData.libelle}
                   onChange={(e) => setFormData({ ...formData, libelle: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-600"
@@ -573,14 +561,14 @@ export default function FeesManagement() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Montant (MAD) <span className="text-red-500">*</span>
+                    {t('fee_amount_mad')} <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="number"
                     min="1"
                     step="0.01"
                     required
-                    placeholder="Ex: 25000"
+                    placeholder={t('fee_amount_ph')}
                     value={formData.montant}
                     onChange={(e) => setFormData({ ...formData, montant: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 font-bold text-emerald-600 dark:text-emerald-400 focus:outline-none"
@@ -589,7 +577,7 @@ export default function FeesManagement() {
 
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Année académique
+                    {t('fee_academic_year')}
                   </label>
                   <input
                     type="text"
@@ -605,11 +593,11 @@ export default function FeesManagement() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Description explicative (facultative)
+                    {t('fee_desc_opt')}
                   </label>
                   <input
                     type="text"
-                    placeholder="Ex: Valable pour le semestre S1 et S2..."
+                    placeholder={t('fee_desc_ph')}
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:outline-none"
@@ -618,15 +606,15 @@ export default function FeesManagement() {
 
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Statut
+                    {t('col_status')}
                   </label>
                   <select
                     value={formData.statut}
                     onChange={(e) => setFormData({ ...formData, statut: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 focus:outline-none"
                   >
-                    <option value="actif">Actif</option>
-                    <option value="inactif">Inactif</option>
+                    <option value="actif">{t('status_active')}</option>
+                    <option value="inactif">{t('status_inactive')}</option>
                   </select>
                 </div>
               </div>
@@ -638,14 +626,14 @@ export default function FeesManagement() {
                   onClick={() => setShowModal(false)}
                   className="px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 font-semibold text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 >
-                  Annuler
+                  {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
                   className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs hover:opacity-90 transition disabled:opacity-50 cursor-pointer"
                 >
-                  {submitting ? 'Enregistrement...' : editingFee ? 'Mettre à jour' : 'Créer le frais'}
+                  {submitting ? t('saving') : editingFee ? t('update_btn') : t('btn_create_fee')}
                 </button>
               </div>
             </form>

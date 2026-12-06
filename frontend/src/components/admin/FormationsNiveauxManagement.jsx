@@ -86,7 +86,7 @@ export default function FormationsNiveauxManagement() {
       }
     } catch (err) {
       console.error('Erreur chargement formations:', err)
-      toast.error('Impossible de charger les formations.')
+      toast.error(t('err_load_formations'))
     } finally {
       setLoadingFormations(false)
     }
@@ -101,7 +101,7 @@ export default function FormationsNiveauxManagement() {
       }
     } catch (err) {
       console.error('Erreur chargement niveaux:', err)
-      toast.error('Impossible de charger les niveaux.')
+      toast.error(t('err_load_niveaux'))
     } finally {
       setLoadingNiveaux(false)
     }
@@ -138,7 +138,7 @@ export default function FormationsNiveauxManagement() {
   const handleSaveFormation = async (e) => {
     e.preventDefault()
     if (!formationForm.nom.trim()) {
-      toast.error('Le nom de la formation est obligatoire.')
+      toast.error(t('err_formation_name_req'))
       return
     }
 
@@ -147,7 +147,7 @@ export default function FormationsNiveauxManagement() {
       if (editingFormation) {
         const res = await api.put(`/admin/formations/${editingFormation.id}`, formationForm)
         if (res.data?.status === 'success') {
-          toast.success('Formation modifiée avec succès.')
+          toast.success(t('msg_formation_updated'))
           setFormationModalOpen(false)
           fetchFormations()
           fetchNiveaux()
@@ -155,7 +155,7 @@ export default function FormationsNiveauxManagement() {
       } else {
         const res = await api.post('/admin/formations', formationForm)
         if (res.data?.status === 'success') {
-          toast.success('Formation créée avec succès.')
+          toast.success(t('msg_formation_created'))
           setFormationModalOpen(false)
           fetchFormations()
         }
@@ -177,7 +177,7 @@ export default function FormationsNiveauxManagement() {
         fetchNiveaux()
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Erreur lors du changement de statut.')
+      toast.error(err.response?.data?.message || t('err_status_change'))
     }
   }
 
@@ -185,13 +185,13 @@ export default function FormationsNiveauxManagement() {
     try {
       const res = await api.delete(`/admin/formations/${id}`)
       if (res.data?.status === 'success') {
-        toast.success('Formation supprimée.')
+        toast.success(t('msg_formation_deleted'))
         setDeleteConfirmation(null)
         fetchFormations()
         fetchNiveaux()
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Impossible de supprimer cette formation.')
+      toast.error(err.response?.data?.message || t('err_delete_formation'))
     }
   }
 
@@ -222,11 +222,11 @@ export default function FormationsNiveauxManagement() {
   const handleSaveNiveau = async (e) => {
     e.preventDefault()
     if (!niveauForm.formation_id) {
-      toast.error('Veuillez sélectionner une formation.')
+      toast.error(t('err_select_formation'))
       return
     }
     if (!niveauForm.nom.trim()) {
-      toast.error('Le nom du niveau est obligatoire.')
+      toast.error(t('err_level_name_req'))
       return
     }
 
@@ -241,7 +241,7 @@ export default function FormationsNiveauxManagement() {
       if (editingNiveau) {
         const res = await api.put(`/admin/niveaux/${editingNiveau.id}`, payload)
         if (res.data?.status === 'success') {
-          toast.success('Niveau mis à jour avec succès.')
+          toast.success(t('msg_level_updated'))
           setNiveauModalOpen(false)
           fetchNiveaux()
           fetchFormations()
@@ -249,7 +249,7 @@ export default function FormationsNiveauxManagement() {
       } else {
         const res = await api.post('/admin/niveaux', payload)
         if (res.data?.status === 'success') {
-          toast.success('Niveau créé avec succès.')
+          toast.success(t('msg_level_created'))
           setNiveauModalOpen(false)
           fetchNiveaux()
           fetchFormations()
@@ -271,7 +271,7 @@ export default function FormationsNiveauxManagement() {
         fetchNiveaux()
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Erreur lors du changement de statut.')
+      toast.error(err.response?.data?.message || t('err_status_change'))
     }
   }
 
@@ -279,13 +279,13 @@ export default function FormationsNiveauxManagement() {
     try {
       const res = await api.delete(`/admin/niveaux/${id}`)
       if (res.data?.status === 'success') {
-        toast.success('Niveau supprimé.')
+        toast.success(t('msg_level_deleted'))
         setDeleteConfirmation(null)
         fetchNiveaux()
         fetchFormations()
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Impossible de supprimer ce niveau.')
+      toast.error(err.response?.data?.message || t('err_delete_level'))
     }
   }
 
@@ -334,7 +334,7 @@ export default function FormationsNiveauxManagement() {
             {t('programs_levels_title')}
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Gérez les filières d'études, les niveaux académiques et paramétrez les frais de scolarité associés.
+            {t('programs_levels_sub')}
           </p>
         </div>
 
@@ -346,7 +346,7 @@ export default function FormationsNiveauxManagement() {
               className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs flex items-center gap-2 shadow-xs hover:opacity-90 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              Ajouter une formation
+              {t('add_formation')}
             </button>
           ) : (
             <button
@@ -357,7 +357,7 @@ export default function FormationsNiveauxManagement() {
               title={formations.length === 0 ? 'Créez d\'abord au moins une formation' : ''}
             >
               <Plus className="w-4 h-4" />
-              Ajouter un niveau
+              {t('add_level')}
             </button>
           )}
         </div>
@@ -373,7 +373,7 @@ export default function FormationsNiveauxManagement() {
             }`}
         >
           <GraduationCap className="w-4 h-4" />
-          Onglet Formations ({formations.length})
+          {t('tab_formations')} ({formations.length})
         </button>
 
         <button
@@ -384,7 +384,7 @@ export default function FormationsNiveauxManagement() {
             }`}
         >
           <Layers className="w-4 h-4" />
-          Onglet Niveaux ({niveaux.length})
+          {t('tab_niveaux')} ({niveaux.length})
         </button>
       </div>
 
@@ -401,7 +401,7 @@ export default function FormationsNiveauxManagement() {
                 type="text"
                 value={searchFormation}
                 onChange={(e) => setSearchFormation(e.target.value)}
-                placeholder="Rechercher une formation par son nom..."
+                placeholder={t('search_formations_ph')}
                 className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-white dark:bg-[#111111] border border-neutral-200 dark:border-neutral-800 focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-600 transition"
               />
             </div>
@@ -413,9 +413,9 @@ export default function FormationsNiveauxManagement() {
                 onChange={(e) => setStatusFilterFormation(e.target.value)}
                 className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#111111] border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 focus:outline-none"
               >
-                <option value="all">Tous les statuts</option>
-                <option value="Active">Active uniquement</option>
-                <option value="Inactive">Inactive uniquement</option>
+                <option value="all">{t('all_statuses')}</option>
+                <option value="Active">{t('filter_active_only')}</option>
+                <option value="Inactive">{t('filter_inactive_only')}</option>
               </select>
             </div>
           </div>
@@ -424,7 +424,7 @@ export default function FormationsNiveauxManagement() {
           {loadingFormations ? (
             <div className="flex flex-col items-center justify-center py-16 space-y-3">
               <div className="w-7 h-7 rounded-full border-2 border-neutral-900 dark:border-white border-t-transparent animate-spin" />
-              <p className="text-xs text-neutral-500">Chargement des formations...</p>
+              <p className="text-xs text-neutral-500">{t('loading_formations')}</p>
             </div>
           ) : filteredFormations.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-800 p-12 text-center bg-white/40 dark:bg-neutral-950/40">
@@ -432,12 +432,12 @@ export default function FormationsNiveauxManagement() {
                 <GraduationCap className="w-6 h-6 text-neutral-400" />
               </div>
               <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">
-                Aucune formation trouvée
+                {t('no_formation_found')}
               </h3>
               <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-sm mx-auto">
                 {formations.length === 0
-                  ? 'Votre établissement ne dispose actuellement d\'aucune formation enregistrée. Commencez par créer votre première formation.'
-                  : 'Aucune formation ne correspond à vos critères de recherche.'}
+                  ? t('no_formation_empty_desc')
+                  : t('no_formation_filter_desc')}
               </p>
               {formations.length === 0 && (
                 <button
@@ -445,7 +445,7 @@ export default function FormationsNiveauxManagement() {
                   className="mt-4 px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs inline-flex items-center gap-2 hover:opacity-90 transition cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  Créer la première formation
+                  {t('btn_create_first_formation')}
                 </button>
               )}
             </div>
@@ -455,12 +455,12 @@ export default function FormationsNiveauxManagement() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-neutral-200 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-neutral-900/50 text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">
-                      <th className="py-3 px-4">Formation</th>
-                      <th className="py-3 px-4">Description</th>
-                      <th className="py-3 px-4 text-center">Niveaux associés</th>
-                      <th className="py-3 px-4 text-center">Étudiants inscrits</th>
-                      <th className="py-3 px-4 text-center">Statut</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
+                      <th className="py-3 px-4">{t('col_formation')}</th>
+                      <th className="py-3 px-4">{t('col_description')}</th>
+                      <th className="py-3 px-4 text-center">{t('col_associated_levels')}</th>
+                      <th className="py-3 px-4 text-center">{t('col_enrolled_students')}</th>
+                      <th className="py-3 px-4 text-center">{t('col_status')}</th>
+                      <th className="py-3 px-4 text-right">{t('col_actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800/60 text-xs">
@@ -584,7 +584,7 @@ export default function FormationsNiveauxManagement() {
                 onChange={(e) => setFormationFilterNiveau(e.target.value)}
                 className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#111111] border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 focus:outline-none"
               >
-                <option value="all">Toutes les formations</option>
+                <option value="all">{t('all_formations')}</option>
                 {formations.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.nom}
@@ -601,9 +601,9 @@ export default function FormationsNiveauxManagement() {
                 onChange={(e) => setStatusFilterNiveau(e.target.value)}
                 className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#111111] border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 focus:outline-none"
               >
-                <option value="all">Tous les statuts</option>
-                <option value="Active">Active uniquement</option>
-                <option value="Inactive">Inactive uniquement</option>
+                <option value="all">{t('all_statuses')}</option>
+                <option value="Active">{t('filter_active_only')}</option>
+                <option value="Inactive">{t('filter_inactive_only')}</option>
               </select>
             </div>
           </div>
@@ -612,7 +612,7 @@ export default function FormationsNiveauxManagement() {
           {loadingNiveaux ? (
             <div className="flex flex-col items-center justify-center py-16 space-y-3">
               <div className="w-7 h-7 rounded-full border-2 border-neutral-900 dark:border-white border-t-transparent animate-spin" />
-              <p className="text-xs text-neutral-500">Chargement des niveaux...</p>
+              <p className="text-xs text-neutral-500">{t('loading_levels')}</p>
             </div>
           ) : filteredNiveaux.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-800 p-12 text-center bg-white/40 dark:bg-neutral-950/40">
@@ -620,12 +620,12 @@ export default function FormationsNiveauxManagement() {
                 <Layers className="w-6 h-6 text-neutral-400" />
               </div>
               <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">
-                Aucun niveau trouvé
+                {t('no_level_found')}
               </h3>
               <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-sm mx-auto">
                 {niveaux.length === 0
-                  ? 'Aucun niveau n\'a encore été créé. Cliquez ci-dessous pour ajouter un niveau à une formation.'
-                  : 'Aucun niveau ne correspond à vos filtres actuels.'}
+                  ? t('no_level_empty_desc')
+                  : t('no_level_filter_desc')}
               </p>
               {niveaux.length === 0 && formations.length > 0 && (
                 <button
@@ -633,7 +633,7 @@ export default function FormationsNiveauxManagement() {
                   className="mt-4 px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs inline-flex items-center gap-2 hover:opacity-90 transition cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  Créer le premier niveau
+                  {t('btn_create_first_level')}
                 </button>
               )}
             </div>
@@ -643,11 +643,11 @@ export default function FormationsNiveauxManagement() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-neutral-200 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-neutral-900/50 text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">
-                      <th className="py-3 px-4">Niveau</th>
-                      <th className="py-3 px-4">Formation rattachée</th>
-                      <th className="py-3 px-4 text-center">Étudiants inscrits</th>
-                      <th className="py-3 px-4 text-center">Statut</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
+                      <th className="py-3 px-4">{t('col_level')}</th>
+                      <th className="py-3 px-4">{t('col_parent_formation')}</th>
+                      <th className="py-3 px-4 text-center">{t('col_enrolled_students')}</th>
+                      <th className="py-3 px-4 text-center">{t('col_status')}</th>
+                      <th className="py-3 px-4 text-right">{t('col_actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800/60 text-xs">
@@ -752,7 +752,7 @@ export default function FormationsNiveauxManagement() {
             <div className="flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-neutral-800">
               <h2 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
                 <GraduationCap className="w-5 h-5" />
-                {editingFormation ? 'Modifier la formation' : 'Ajouter une nouvelle formation'}
+                {editingFormation ? t('modal_edit_formation_title') : t('modal_add_formation_title')}
               </h2>
               <button
                 onClick={() => setFormationModalOpen(false)}
@@ -765,12 +765,12 @@ export default function FormationsNiveauxManagement() {
             <form onSubmit={handleSaveFormation} className="space-y-4 mt-4">
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                  Nom de la formation <span className="text-red-500">*</span>
+                  {t('label_formation_name')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Ex: Ingénierie Logicielle, Intelligence Artificielle..."
+                  placeholder={t('ph_formation_name')}
                   value={formationForm.nom}
                   onChange={(e) => setFormationForm({ ...formationForm, nom: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-600"
@@ -779,11 +779,11 @@ export default function FormationsNiveauxManagement() {
 
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                  Description <span className="text-neutral-400 font-normal">(Facultative)</span>
+                  {t('col_description')} <span className="text-neutral-400 font-normal">{t('label_optional')}</span>
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Objectifs pédagogiques, compétences ciblées..."
+                  placeholder={t('ph_formation_desc')}
                   value={formationForm.description}
                   onChange={(e) => setFormationForm({ ...formationForm, description: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-600 resize-none"
@@ -792,15 +792,15 @@ export default function FormationsNiveauxManagement() {
 
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                  Statut
+                  {t('col_status')}
                 </label>
                 <select
                   value={formationForm.statut}
                   onChange={(e) => setFormationForm({ ...formationForm, statut: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 focus:outline-none"
                 >
-                  <option value="Active">Active (disponible pour les inscriptions)</option>
-                  <option value="Inactive">Inactive (suspendue)</option>
+                  <option value="Active">{t('opt_active_enroll')}</option>
+                  <option value="Inactive">{t('opt_inactive_susp')}</option>
                 </select>
               </div>
 
@@ -810,14 +810,14 @@ export default function FormationsNiveauxManagement() {
                   onClick={() => setFormationModalOpen(false)}
                   className="px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 font-semibold text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 >
-                  Annuler
+                  {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
                   className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs hover:opacity-90 transition disabled:opacity-50 cursor-pointer"
                 >
-                  {submitting ? 'Enregistrement...' : editingFormation ? 'Mettre à jour' : 'Créer la formation'}
+                  {submitting ? t('saving') : editingFormation ? t('update_btn') : t('btn_create_formation')}
                 </button>
               </div>
             </form>
@@ -834,7 +834,7 @@ export default function FormationsNiveauxManagement() {
             <div className="flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-neutral-800">
               <h2 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
                 <Layers className="w-5 h-5" />
-                {editingNiveau ? 'Modifier le niveau & ses tarifs' : 'Ajouter un niveau & configurer les frais'}
+                {editingNiveau ? t('modal_edit_level_title') : t('modal_add_level_title')}
               </h2>
               <button
                 onClick={() => setNiveauModalOpen(false)}
@@ -849,7 +849,7 @@ export default function FormationsNiveauxManagement() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Formation de rattachement <span className="text-red-500">*</span>
+                    {t('label_parent_formation')} <span className="text-red-500">*</span>
                   </label>
                   <select
                     required
@@ -858,11 +858,11 @@ export default function FormationsNiveauxManagement() {
                     className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 focus:outline-none"
                   >
                     <option value="" disabled>
-                      Sélectionnez une formation...
+                      {t('select_formation_ph')}
                     </option>
                     {formations.map((f) => (
                       <option key={f.id} value={f.id}>
-                        {f.nom} {f.statut === 'Inactive' ? '(Inactive)' : ''}
+                        {f.nom} {f.statut === 'Inactive' ? `(${t('status_inactive')})` : ''}
                       </option>
                     ))}
                   </select>
@@ -870,12 +870,12 @@ export default function FormationsNiveauxManagement() {
 
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Nom du niveau <span className="text-red-500">*</span>
+                    {t('label_level_name')} <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="Ex: 1ère Année, S1/S2, Master 1, Bac+3..."
+                    placeholder={t('ph_level_name')}
                     value={niveauForm.nom}
                     onChange={(e) => setNiveauForm({ ...niveauForm, nom: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-600"
@@ -886,15 +886,15 @@ export default function FormationsNiveauxManagement() {
               {/* Statut du niveau */}
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                  Statut du niveau
+                  {t('label_level_status')}
                 </label>
                 <select
                   value={niveauForm.statut}
                   onChange={(e) => setNiveauForm({ ...niveauForm, statut: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 focus:outline-none"
                 >
-                  <option value="Active">Active (ouvert aux inscriptions)</option>
-                  <option value="Inactive">Inactive (non proposé)</option>
+                  <option value="Active">{t('opt_level_active')}</option>
+                  <option value="Inactive">{t('opt_level_inactive')}</option>
                 </select>
               </div>
 
@@ -905,14 +905,14 @@ export default function FormationsNiveauxManagement() {
                   onClick={() => setNiveauModalOpen(false)}
                   className="px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 font-semibold text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 >
-                  Annuler
+                  {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
                   className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold text-xs hover:opacity-90 transition disabled:opacity-50 cursor-pointer"
                 >
-                  {submitting ? 'Enregistrement...' : editingNiveau ? 'Mettre à jour le niveau' : 'Créer le niveau'}
+                  {submitting ? t('saving') : editingNiveau ? t('btn_update_level') : t('btn_create_level')}
                 </button>
               </div>
             </form>
@@ -930,10 +930,10 @@ export default function FormationsNiveauxManagement() {
               <Trash2 className="w-5 h-5" />
             </div>
             <h3 className="text-sm font-bold text-center text-neutral-900 dark:text-white">
-              Confirmer la suppression
+              {t('confirm_delete_title')}
             </h3>
             <p className="text-xs text-center text-neutral-500 dark:text-neutral-400 mt-1">
-              Êtes-vous sûr de vouloir supprimer définitivement{' '}
+              {t('confirm_delete_msg')}{' '}
               <strong className="text-neutral-900 dark:text-white">
                 {deleteConfirmation.item.nom}
               </strong>{' '}
@@ -944,7 +944,7 @@ export default function FormationsNiveauxManagement() {
                 onClick={() => setDeleteConfirmation(null)}
                 className="px-3.5 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 font-semibold text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800"
               >
-                Annuler
+                {t('cancel')}
               </button>
               <button
                 onClick={() => {
@@ -956,7 +956,7 @@ export default function FormationsNiveauxManagement() {
                 }}
                 className="px-3.5 py-1.5 rounded-xl bg-red-600 text-white font-semibold text-xs hover:bg-red-700 transition"
               >
-                Supprimer
+                {t('delete')}
               </button>
             </div>
           </div>

@@ -3,10 +3,10 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import HeaderControls from '../components/HeaderControls'
 import ForgotPasswordPage from './ForgotPasswordPage'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import appLogo from '../assets/logo.png'
 
-export default function LoginPage() {
+export default function LoginPage({ onBackToLanding }) {
   const { login } = useAuth()
   const { t, isRTL } = useLanguage()
   const [email, setEmail] = useState('')
@@ -44,6 +44,18 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen w-full flex flex-col justify-center items-center relative px-4 py-12 bg-white text-neutral-900 dark:bg-[#0a0a0a] dark:text-neutral-100 transition-colors duration-200">
+      {/* Bouton retour vers la page d'accueil */}
+      {onBackToLanding && (
+        <button
+          type="button"
+          onClick={onBackToLanding}
+          className="absolute top-5 left-6 md:top-6 md:left-8 z-30 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>{t('back_home')}</span>
+        </button>
+      )}
+
       {/* Contrôles discrets dans le coin supérieur droit (Langue FR/EN/عر et Mode Clair/Sombre) */}
       <div className="absolute top-5 right-6 md:top-6 md:right-8 z-30">
         <HeaderControls />

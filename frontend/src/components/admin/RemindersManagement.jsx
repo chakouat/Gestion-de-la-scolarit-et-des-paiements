@@ -22,6 +22,7 @@ export default function RemindersManagement() {
 
   const [installments, setInstallments] = useState([])
   const [history, setHistory] = useState([])
+  const [stats, setStats] = useState({ en_retard: 0, rappel_48h: 0 })
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 })
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -30,7 +31,6 @@ export default function RemindersManagement() {
   const [selectedInstallment, setSelectedInstallment] = useState(null)
   const [showSendModal, setShowSendModal] = useState(false)
   const [sending, setSending] = useState(false)
-  const [canal, setCanal] = useState('email')
   const [customMessage, setCustomMessage] = useState('')
 
   const token = localStorage.getItem('zen_token')
@@ -51,6 +51,7 @@ export default function RemindersManagement() {
       const echeances = data.echeances_a_relancer
       setInstallments(echeances.data || [])
       setHistory(data.historique_relances || [])
+      setStats(data.stats || { en_retard: 0, rappel_48h: 0 })
       setPagination({
         current_page: echeances.current_page || 1,
         last_page: echeances.last_page || 1,
@@ -79,10 +80,17 @@ export default function RemindersManagement() {
     const reste = Math.max(0, Number(installment.montant) - Number(installment.montant_paye || 0))
     const dateLimit = installment.date_limite ? new Date(installment.date_limite).toLocaleDateString('fr-FR') : '-'
     const frais = installment.echeancier?.fraisScolarite?.libelle || 'frais de scolarité'
+    const delay = calculateDaysDelay(installment.date_limite)
 
-    setCustomMessage(
-      `Bonjour ${user?.prenom || ''},\n\nNous vous rappelons que votre échéance de ${reste} MAD relative aux ${frais} est échue le ${dateLimit}.\n\nMerci de procéder au règlement dans les plus brefs délais.`
-    )
+    if (delay !== null && delay > 0) {
+      setCustomMessage(
+        `Bonjour ${user?.prenom || ''},\n\nVotre échéance de ${reste} MAD relative aux ${frais} est en retard de ${delay} jour(s) (date limite : ${dateLimit}).\n\nMerci de régulariser votre situation dans les plus brefs délais.`
+      )
+    } else {
+      setCustomMessage(
+        `Bonjour ${user?.prenom || ''},\n\nRappel : votre échéance de ${reste} MAD relative aux ${frais} arrive à terme dans les prochaines 48 heures (date limite : ${dateLimit}).\n\nMerci de prévoir le règlement à temps.`
+      )
+    }
     setShowSendModal(true)
   }
 
@@ -94,7 +102,6 @@ export default function RemindersManagement() {
         '/api/admin/reminders/send',
         {
           echeance_id: selectedInstallment.id,
-          canal,
           message: customMessage,
         },
         authHeader
@@ -153,7 +160,7 @@ export default function RemindersManagement() {
         </div>
 
         <div className="text-xs font-medium px-3.5 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121214] text-neutral-600 dark:text-neutral-400 self-start sm:self-auto">
-          À relancer : <span className="font-bold text-amber-600 dark:text-amber-400">{pagination.total}</span> échéance(s)
+          {t('rem_to_remind')} <span className="font-bold text-amber-600 dark:text-amber-400">{pagination.total}</span> {t('rem_installment_unit')}
         </div>
       </div>
 
@@ -165,7 +172,7 @@ export default function RemindersManagement() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher un étudiant, matricule ou email..."
+            placeholder={t('search_reminders_ph')}
             className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121214] text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-400"
           />
         </div>
@@ -179,7 +186,7 @@ export default function RemindersManagement() {
               : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
               }`}
           >
-            Toutes
+            {t('rem_filter_all')} ({stats.en_retard + stats.rappel_48h})
           </button>
           <button
             type="button"
@@ -189,17 +196,17 @@ export default function RemindersManagement() {
               : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
               }`}
           >
-            En retard
+            {t('rem_filter_late')} ({stats.en_retard})
           </button>
           <button
             type="button"
-            onClick={() => setFilter('urgent')}
-            className={`px-3 py-2 text-xs font-medium rounded-xl border transition cursor-pointer ${filter === 'urgent'
+            onClick={() => setFilter('rappel_48h')}
+            className={`px-3 py-2 text-xs font-medium rounded-xl border transition cursor-pointer ${filter === 'rappel_48h'
               ? 'bg-amber-600 text-white border-transparent'
               : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
               }`}
           >
-            Urgentes (&lt; 7 jours)
+            {t('rem_filter_48h')} ({stats.rappel_48h})
           </button>
         </div>
       </div>
@@ -208,24 +215,24 @@ export default function RemindersManagement() {
       <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121214] overflow-hidden shadow-2xs">
         {loading ? (
           <div className="p-12 text-center text-sm text-neutral-500">
-            Recherche des échéances à relancer...
+            {t('loading_reminders')}
           </div>
         ) : installments.length === 0 ? (
           <div className="p-12 text-center text-sm text-neutral-500">
-            Aucune échéance impayée ne correspond aux filtres sélectionnés.
+            {t('no_reminder_found')}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm border-collapse">
               <thead>
                 <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 text-neutral-500 dark:text-neutral-400 font-medium">
-                  <th className="py-3 px-4">Étudiant</th>
-                  <th className="py-3 px-4">Frais & Tranche</th>
-                  <th className="py-3 px-4">Date Limite</th>
-                  <th className="py-3 px-4">Reste à payer</th>
-                  <th className="py-3 px-4">Situation</th>
-                  <th className="py-3 px-4">Relances déjà faites</th>
-                  <th className="py-3 px-4 text-right">Action</th>
+                  <th className="py-3 px-4">{t('col_student')}</th>
+                  <th className="py-3 px-4">{t('col_tranche')}</th>
+                  <th className="py-3 px-4">{t('col_due_date')}</th>
+                  <th className="py-3 px-4">{t('col_remaining')}</th>
+                  <th className="py-3 px-4">{t('col_situation')}</th>
+                  <th className="py-3 px-4">{t('col_reminders_sent')}</th>
+                  <th className="py-3 px-4 text-right">{t('col_actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800/60">
@@ -274,14 +281,10 @@ export default function RemindersManagement() {
                             <AlertTriangle className="w-3 h-3" />
                             Retard de {daysDelay} j
                           </span>
-                        ) : daysDelay !== null && daysDelay >= -7 ? (
+                        ) : (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-900/40">
                             <Clock className="w-3 h-3" />
-                            Échéance dans {Math.abs(daysDelay)} j
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
-                            En attente
+                            {daysDelay === 0 ? "Échéance aujourd'hui" : `Rappel 48h (${Math.abs(daysDelay)} j)`}
                           </span>
                         )}
                       </td>
@@ -299,7 +302,7 @@ export default function RemindersManagement() {
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium hover:opacity-90 transition cursor-pointer"
                         >
                           <Send className="w-3 h-3" />
-                          <span>Relancer</span>
+                          <span>{t('rem_send_btn')}</span>
                         </button>
                       </td>
                     </tr>
@@ -317,7 +320,7 @@ export default function RemindersManagement() {
           <div className="flex items-center gap-2">
             <History className="w-4 h-4 text-neutral-500" />
             <h2 className="text-sm font-bold text-neutral-900 dark:text-white">
-              Historique récent des relances envoyées
+              {t('rem_history_title')}
             </h2>
           </div>
 
@@ -329,9 +332,6 @@ export default function RemindersManagement() {
                   <div>
                     <span className="font-semibold text-neutral-900 dark:text-white">
                       {user?.nom_complet || 'Étudiant'}
-                    </span>
-                    <span className="text-neutral-400 ml-2">
-                      (Canal : {rel.canal || 'email'})
                     </span>
                     <p className="text-neutral-500 dark:text-neutral-400 truncate max-w-md mt-0.5">
                       {rel.message}
@@ -354,7 +354,7 @@ export default function RemindersManagement() {
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">
               <h3 className="font-bold text-sm text-neutral-900 dark:text-white flex items-center gap-2">
                 <Bell className="w-4 h-4 text-amber-500" />
-                Envoyer une relance
+                {t('modal_send_reminder_title')}
               </h3>
               <button
                 type="button"
@@ -367,7 +367,7 @@ export default function RemindersManagement() {
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-neutral-400 mb-1">Destinataire :</label>
+                <label className="block text-neutral-400 mb-1">{t('label_recipient_colon')}</label>
                 <p className="font-semibold text-neutral-900 dark:text-white text-sm">
                   {selectedInstallment.echeancier?.etudiant?.user?.nom_complet}
                 </p>
@@ -377,20 +377,7 @@ export default function RemindersManagement() {
               </div>
 
               <div>
-                <label className="block text-neutral-400 mb-1">Canal de notification :</label>
-                <select
-                  value={canal}
-                  onChange={(e) => setCanal(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1e] text-neutral-900 dark:text-white focus:outline-none"
-                >
-                  <option value="email">Courrier électronique (Email)</option>
-                  <option value="sms">SMS</option>
-                  <option value="notification">Notification Espace Étudiant</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-neutral-400 mb-1">Message de la relance :</label>
+                <label className="block text-neutral-400 mb-1">{t('label_reminder_msg_colon')}</label>
                 <textarea
                   rows={5}
                   value={customMessage}
@@ -407,7 +394,7 @@ export default function RemindersManagement() {
                 onClick={() => setShowSendModal(false)}
                 className="px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
               >
-                Annuler
+                {t('cancel')}
               </button>
               <button
                 type="button"
@@ -416,7 +403,7 @@ export default function RemindersManagement() {
                 className="px-4 py-2 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium hover:opacity-90 transition cursor-pointer flex items-center gap-1.5"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>{sending ? 'Envoi en cours...' : 'Envoyer la relance'}</span>
+                <span>{sending ? t('sending') : t('btn_send_reminder')}</span>
               </button>
             </div>
           </div>

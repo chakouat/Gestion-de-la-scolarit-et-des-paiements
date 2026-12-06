@@ -16,23 +16,46 @@ class ReminderController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        // 1. Échéances nécessitant une relance (non soldées)
-        $query = Echeance::with([
+        $today = Carbon::today();
+        $in48h = $today->copy()->addDays(2);
+
+        // Actualiser automatiquement les échéances échues en retard
+        Echeance::whereNotIn('statut', ['Payé', 'paye'])
+            ->whereDate('date_limite', '<', $today)
+            ->update(['statut' => 'En retard']);
+
+        // Base : uniquement les échéances non soldées d'étudiants non archivés,
+        // qui sont SOIT en retard (< today) SOIT à payer dans les 48h (today .. today+2j)
+        $baseQuery = Echeance::with([
             'echeancier.etudiant.user',
             'echeancier.fraisScolarite',
             'relances',
         ])
-        ->where('statut', '!=', 'Payé')
-        ->whereRaw('montant > montant_paye');
+        ->whereNotIn('statut', ['Payé', 'paye'])
+        ->whereRaw('montant > montant_paye')
+        ->whereDate('date_limite', '<=', $in48h)
+        ->whereHas('echeancier.etudiant', function ($eq) {
+            $eq->where(function ($q) {
+                $q->whereNull('statut')->orWhere('statut', '!=', 'archive');
+            });
+        });
 
-        // Filtre selon échéance échue ou à venir
+        // Compteurs globaux pour la visualisation
+        $nbEnRetard = (clone $baseQuery)->whereDate('date_limite', '<', $today)->count();
+        $nbRappel48h = (clone $baseQuery)
+            ->whereDate('date_limite', '>=', $today)
+            ->whereDate('date_limite', '<=', $in48h)
+            ->count();
+
+        $query = clone $baseQuery;
+
+        // Filtre : en_retard | rappel_48h
         $filter = $request->input('filter');
-        $today = Carbon::today();
-
         if ($filter === 'en_retard') {
             $query->whereDate('date_limite', '<', $today);
-        } elseif ($filter === 'a_venir') {
-            $query->whereDate('date_limite', '>=', $today);
+        } elseif ($filter === 'rappel_48h' || $filter === 'urgent') {
+            $query->whereDate('date_limite', '>=', $today)
+                  ->whereDate('date_limite', '<=', $in48h);
         }
 
         // Recherche par étudiant ou référence
@@ -64,26 +87,48 @@ class ReminderController extends Controller
             'data' => [
                 'echeances_a_relancer' => $echeancesARelancer,
                 'historique_relances' => $historiqueRelances,
+                'stats' => [
+                    'en_retard' => $nbEnRetard,
+                    'rappel_48h' => $nbRappel48h,
+                ],
             ],
         ]);
     }
 
     /**
-     * Envoi d'une relance à un étudiant pour une échéance donnée
+     * Envoi d'une relance à un étudiant pour une échéance donnée (uniquement retard ou <= 48h)
      */
     public function send(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'echeance_id' => 'required|exists:echeances,id',
-            'canal' => 'required|string|in:email,sms,notification,Notification interne',
+            'canal' => 'nullable|string|in:email,sms,notification,Notification interne',
             'message' => 'required|string|max:1000',
         ]);
 
         $echeance = Echeance::with('echeancier.etudiant.user')->findOrFail($validated['echeance_id']);
 
+        if (in_array(strtolower((string) $echeance->statut), ['payé', 'paye']) || $echeance->montant_paye >= $echeance->montant) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Cette échéance est déjà soldée.',
+            ], 422);
+        }
+
+        $today = Carbon::today();
+        $in48h = $today->copy()->addDays(2);
+        $dateLimite = $echeance->date_limite ? Carbon::parse($echeance->date_limite)->startOfDay() : null;
+
+        if (!$dateLimite || $dateLimite->gt($in48h)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Seules les échéances en retard ou arrivant à échéance dans les prochaines 48 heures peuvent être relancées.',
+            ], 422);
+        }
+
         $relance = Relance::create([
             'echeance_id' => $echeance->id,
-            'canal' => $validated['canal'],
+            'canal' => $validated['canal'] ?? 'Notification interne',
             'message' => $validated['message'],
             'date_envoi' => now(),
             'statut' => 'Envoyée',
@@ -102,3 +147,4 @@ class ReminderController extends Controller
         ], 201);
     }
 }
+

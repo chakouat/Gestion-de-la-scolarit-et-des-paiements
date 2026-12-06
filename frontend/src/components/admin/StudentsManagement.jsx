@@ -110,7 +110,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
       }
     } catch (err) {
       console.error('Erreur chargement étudiants:', err)
-      toast.error('Impossible de charger la liste des étudiants.')
+      toast.error(t('err_load_students'))
     } finally {
       setLoading(false)
     }
@@ -149,7 +149,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
       }
     } catch (err) {
       console.error('Erreur chargement niveaux de la formation:', err)
-      toast.error('Erreur lors du chargement des niveaux pour cette formation.')
+      toast.error(t('err_load_levels'))
     } finally {
       setLoadingNiveauxModal(false)
     }
@@ -235,7 +235,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
       const res = await api.post('/admin/students', payload)
       if (res.data?.status === 'success') {
         setActivationResult(res.data.data)
-        toast.success('Étudiant ajouté et compte créé automatiquement !')
+        toast.success(t('msg_student_added'))
         fetchStudents(pagination.current_page)
         fetchFormationsList()
       }
@@ -259,7 +259,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
         setShowDetailModal(true)
       }
     } catch (err) {
-      toast.error('Impossible de charger les détails de cet étudiant.')
+      toast.error(t('err_load_student_details'))
     }
   }
 
@@ -296,7 +296,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
         setShowEditModal(true)
       }
     } catch (err) {
-      toast.error('Impossible de charger la fiche pour modification.')
+      toast.error(t('err_load_student_edit'))
     }
   }
 
@@ -318,12 +318,12 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
 
       const res = await api.put(`/admin/students/${editFormData.id}`, payload)
       if (res.data?.status === 'success') {
-        toast.success('Étudiant mis à jour avec succès.')
+        toast.success(t('msg_student_updated'))
         setShowEditModal(false)
         fetchStudents(pagination.current_page)
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Erreur lors de la mise à jour.')
+      toast.error(err.response?.data?.message || t('err_update_generic'))
     } finally {
       setSubmitting(false)
     }
@@ -346,14 +346,14 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
         fetchStudents(pagination.current_page)
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Erreur lors du changement de statut.')
+      toast.error(err.response?.data?.message || t('err_status_change'))
     }
   }
 
   const copyToClipboard = (text) => {
     navigator.clipboard.writeText(text)
     setCopiedLink(true)
-    toast.success('Mot de passe copié !')
+    toast.success(t('msg_password_copied'))
     setTimeout(() => setCopiedLink(false), 2000)
   }
 
@@ -397,7 +397,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher par nom, prénom, email ou matricule..."
+            placeholder={t('search_students_ph')}
             className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-white dark:bg-[#111111] border border-neutral-200 dark:border-neutral-800 focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-600 transition"
           />
         </div>
@@ -409,7 +409,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
             onChange={(e) => setFormationFilter(e.target.value)}
             className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] text-xs text-neutral-700 dark:text-neutral-300 focus:outline-none cursor-pointer"
           >
-            <option value="">Toutes les formations</option>
+            <option value="">{t('all_formations')}</option>
             {availableFormations.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.nom}
@@ -423,9 +423,9 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
             onChange={(e) => setStatutFilter(e.target.value)}
             className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] text-xs text-neutral-700 dark:text-neutral-300 focus:outline-none cursor-pointer"
           >
-            <option value="">Tous les statuts</option>
-            <option value="actif">Actifs</option>
-            <option value="inactif">Inactifs</option>
+            <option value="">{t('all_statuses')}</option>
+            <option value="actif">{t('filter_active_plural')}</option>
+            <option value="inactif">{t('filter_inactive_plural')}</option>
           </select>
         </div>
       </div>
@@ -436,15 +436,15 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-neutral-200 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-neutral-900/50 text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">
-                <th className="py-3 px-4">Matricule</th>
-                <th className="py-3 px-4">Étudiant</th>
-                <th className="py-3 px-4">Formation & Niveau</th>
-                <th className="py-3 px-4 text-right">Total Frais</th>
-                <th className="py-3 px-4 text-right">Encaissé</th>
-                <th className="py-3 px-4 text-right">Reste Dû</th>
-                <th className="py-3 px-4 text-center">Compte</th>
-                <th className="py-3 px-4 text-center">Statut</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4">{t('col_matricule')}</th>
+                <th className="py-3 px-4">{t('col_student')}</th>
+                <th className="py-3 px-4">{t('program_and_level')}</th>
+                <th className="py-3 px-4 text-right">{t('total_fees')}</th>
+                <th className="py-3 px-4 text-right">{t('col_collected_amount')}</th>
+                <th className="py-3 px-4 text-right">{t('col_remaining')}</th>
+                <th className="py-3 px-4 text-center">{t('col_account')}</th>
+                <th className="py-3 px-4 text-center">{t('col_status')}</th>
+                <th className="py-3 px-4 text-right">{t('col_actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800/60">
@@ -452,13 +452,13 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                 <tr>
                   <td colSpan="9" className="text-center py-12 text-neutral-500">
                     <div className="w-6 h-6 rounded-full border-2 border-neutral-900 dark:border-white border-t-transparent animate-spin mx-auto mb-2" />
-                    Chargement des étudiants...
+                    {t('loading_students')}
                   </td>
                 </tr>
               ) : students.length === 0 ? (
                 <tr>
                   <td colSpan="9" className="text-center py-12 text-neutral-500">
-                    Aucun étudiant trouvé.
+                    {t('no_student_found')}
                   </td>
                 </tr>
               ) : (
@@ -503,7 +503,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                           : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
                           }`}
                       >
-                        {st.is_active ? 'Activé' : 'En attente'}
+                        {st.is_active ? t('account_activated') : t('account_pending')}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-center">
@@ -516,7 +516,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                             : 'bg-neutral-500/10 text-neutral-500'
                         }`}
                       >
-                        {st.statut === 'archive' ? 'Archivé' : st.statut === 'actif' ? 'Actif' : st.statut}
+                        {st.statut === 'archive' ? t('status_archived') : st.statut === 'actif' ? t('status_active') : t('status_inactive')}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-right">
@@ -600,10 +600,10 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
               <div>
                 <h3 className="font-bold text-base text-neutral-900 dark:text-white flex items-center gap-2">
                   <Users className="w-5 h-5" />
-                  Ajouter un étudiant
+                  {t('modal_add_student_title')}
                 </h3>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Création automatique du compte d'accès ZEN et envoi d'email avec mot de passe temporaire.
+                  {t('modal_add_student_sub')}
                 </p>
               </div>
               <button
@@ -623,16 +623,16 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                 <div className="p-4 rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-sm">
                     <Check className="w-5 h-5 text-emerald-500" />
-                    <span>Étudiant inscrit et compte créé automatiquement !</span>
+                    <span>{t('student_created_banner')}</span>
                   </div>
                   <p className="text-xs text-neutral-600 dark:text-neutral-400">
                     {activationResult.email_sent ? (
                       <>
-                        Un e-mail de bienvenue contenant ses identifiants a été envoyé via SMTP à <strong>{activationResult.username}</strong>.
+                        {t('student_email_sent_to')} <strong>{activationResult.username}</strong>.
                       </>
                     ) : (
                       <span className="text-amber-600 dark:text-amber-400 font-medium">
-                        Le compte a été créé, mais l'envoi de l'e-mail à <strong>{activationResult.username}</strong> a échoué (vérifiez vos identifiants Gmail SMTP dans <code>backend/.env</code>).
+                        {t('student_email_failed')} <strong>{activationResult.username}</strong> (SMTP <code>backend/.env</code>).
                       </span>
                     )}
                   </p>
@@ -641,14 +641,14 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                 <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 space-y-3 text-xs">
                   <div>
                     <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block mb-1">
-                      Plateforme :
+                      {t('label_platform')}
                     </span>
                     <span className="font-bold text-neutral-900 dark:text-white text-sm">Nexoria</span>
                   </div>
 
                   <div>
                     <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block mb-1">
-                      Identifiant (Username / Email) :
+                      {t('label_username_email')}
                     </span>
                     <span className="font-mono font-semibold text-neutral-900 dark:text-white text-xs select-all">
                       {activationResult.username}
@@ -657,7 +657,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
 
                   <div>
                     <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block mb-1">
-                      Mot de passe temporaire généré :
+                      {t('label_temp_password')}
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm bg-white dark:bg-black px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 select-all">
@@ -667,17 +667,17 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                         type="button"
                         onClick={() => copyToClipboard(activationResult.temp_password)}
                         className="p-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 text-xs font-medium cursor-pointer shrink-0 flex items-center gap-1.5"
-                        title="Copier le mot de passe"
+                        title={t('copy_btn')}
                       >
                         {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                        <span>{copiedLink ? 'Copié' : 'Copier'}</span>
+                        <span>{copiedLink ? t('copied_btn') : t('copy_btn')}</span>
                       </button>
                     </div>
                   </div>
                 </div>
 
                 <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs">
-                  <strong>Indication :</strong> L'étudiant a été notifié qu'il doit modifier son mot de passe lors de sa première connexion.
+                  {t('student_pwd_notice')}
                 </div>
 
                 <div className="pt-2 flex justify-end">
@@ -689,7 +689,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                     }}
                     className="px-5 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 text-xs font-semibold cursor-pointer"
                   >
-                    Fermer
+                    {t('close')}
                   </button>
                 </div>
               </div>
@@ -706,27 +706,27 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                      Nom *
+                      {t('label_last_name')}
                     </label>
                     <input
                       type="text"
                       required
                       value={formData.nom}
                       onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
-                      placeholder="Ex: Alami"
+                      placeholder={t('ph_last_name')}
                       className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white focus:outline-none"
                     />
                   </div>
                   <div>
                     <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                      Prénom *
+                      {t('label_first_name')}
                     </label>
                     <input
                       type="text"
                       required
                       value={formData.prenom}
                       onChange={(e) => setFormData({ ...formData, prenom: e.target.value })}
-                      placeholder="Ex: Yassine"
+                      placeholder={t('ph_first_name')}
                       className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white focus:outline-none"
                     />
                   </div>
@@ -736,20 +736,20 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                      Adresse Email * (Servira de Username)
+                      {t('label_email_username')}
                     </label>
                     <input
                       type="email"
                       required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="etudiant@exemple.com"
+                      placeholder={t('ph_student_email')}
                       className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white focus:outline-none"
                     />
                   </div>
                   <div>
                     <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                      Téléphone *
+                      {t('label_phone_req')}
                     </label>
                     <input
                       type="tel"
@@ -767,7 +767,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                   {/* 1. Formation */}
                   <div>
                     <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                      Formation *
+                      {t('label_formation_req')}
                     </label>
                     <select
                       required
@@ -777,8 +777,8 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                     >
                       <option value="" disabled>
                         {availableFormations.length === 0
-                          ? 'Aucune formation configurée'
-                          : 'Choisir une formation...'}
+                          ? t('no_formation_configured')
+                          : t('choose_formation')}
                       </option>
                       {availableFormations
                         .filter((f) => f.statut === 'Active')
@@ -793,7 +793,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                   {/* 2. Niveau dynamique en cascade */}
                   <div>
                     <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                      Niveau *
+                      {t('label_level_req')}
                     </label>
                     <select
                       required
@@ -803,11 +803,11 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                       className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
                       {!formData.formation_id ? (
-                        <option value="">Sélectionnez d'abord une formation</option>
+                        <option value="">{t('select_formation_first')}</option>
                       ) : loadingNiveauxModal ? (
-                        <option value="">Chargement des niveaux...</option>
+                        <option value="">{t('loading_levels')}</option>
                       ) : availableNiveaux.length === 0 ? (
-                        <option value="">Aucun niveau disponible</option>
+                        <option value="">{t('no_level_available')}</option>
                       ) : (
                         availableNiveaux.map((n) => (
                           <option key={n.id} value={n.id}>
@@ -818,7 +818,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                     </select>
                     {formData.formation_id && !loadingNiveauxModal && availableNiveaux.length === 0 && (
                       <p className="text-[10px] text-amber-500 mt-1">
-                        Aucun niveau actif configuré pour cette formation.
+                        {t('no_active_level_for_formation')}
                       </p>
                     )}
                   </div>
@@ -826,7 +826,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                   {/* 3. Année scolaire */}
                   <div>
                     <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                      Année scolaire *
+                      {t('label_school_year_req')}
                     </label>
                     <input
                       type="text"
@@ -840,7 +840,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                 </div>
 
                 <div className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 text-neutral-500 text-[11px] flex items-center gap-2">
-                  <span>ℹ️ Aucun mot de passe n'est demandé : il est généré automatiquement et transmis à l'étudiant par email.</span>
+                  <span>{t('auto_pwd_info')}</span>
                 </div>
 
                 <div className="pt-3 flex items-center justify-end gap-2 border-t border-neutral-100 dark:border-neutral-900">
@@ -849,14 +849,14 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                     onClick={() => setShowAddModal(false)}
                     className="px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900 cursor-pointer"
                   >
-                    Annuler
+                    {t('cancel')}
                   </button>
                   <button
                     type="submit"
                     disabled={submitting || !formData.formation_id || !formData.niveau_id}
                     className="px-5 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-semibold cursor-pointer disabled:opacity-40"
                   >
-                    {submitting ? 'Création en cours...' : 'Ajouter l\'étudiant'}
+                    {submitting ? t('creating') : t('btn_add_student')}
                   </button>
                 </div>
               </form>
@@ -881,7 +881,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                     {selectedStudent.etudiant.user?.nom_complet}
                   </h3>
                   <p className="text-xs text-neutral-500">
-                    Matricule : <span className="font-mono text-neutral-900 dark:text-neutral-200">{selectedStudent.etudiant.numero_etudiant}</span>
+                    {t('label_matricule_colon')} <span className="font-mono text-neutral-900 dark:text-neutral-200">{selectedStudent.etudiant.numero_etudiant}</span>
                   </p>
                 </div>
               </div>
@@ -897,19 +897,19 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
             {/* Informations académiques */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-neutral-50 dark:bg-neutral-900/50 border border-neutral-200 dark:border-neutral-800 text-xs">
               <div>
-                <span className="text-neutral-500 font-medium">Formation :</span>
+                <span className="text-neutral-500 font-medium">{t('label_formation_colon')}</span>
                 <p className="font-semibold text-neutral-900 dark:text-white mt-0.5">
                   {selectedStudent.formation_nom || selectedStudent.etudiant.formation?.nom || selectedStudent.etudiant.filiere}
                 </p>
               </div>
               <div>
-                <span className="text-neutral-500 font-medium">Niveau :</span>
+                <span className="text-neutral-500 font-medium">{t('label_level_colon')}</span>
                 <p className="font-semibold text-neutral-900 dark:text-white mt-0.5">
                   {selectedStudent.niveau_nom || selectedStudent.etudiant.niveau_relation?.nom || selectedStudent.etudiant.niveau}
                 </p>
               </div>
               <div>
-                <span className="text-neutral-500 font-medium">Année Scolaire :</span>
+                <span className="text-neutral-500 font-medium">{t('label_year_colon')}</span>
                 <p className="font-semibold text-neutral-900 dark:text-white mt-0.5">
                   {selectedStudent.etudiant.annee_scolaire || '2026-2027'}
                 </p>
@@ -919,19 +919,19 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
             {/* Synthèse financière */}
             <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-neutral-50 dark:bg-neutral-900/50 border border-neutral-200 dark:border-neutral-800 text-xs">
               <div>
-                <span className="text-neutral-500">Total Frais</span>
+                <span className="text-neutral-500">{t('label_total_fees')}</span>
                 <p className="text-sm font-bold text-neutral-900 dark:text-white mt-0.5">
                   {formatMoney(selectedStudent.synthese.total_frais)}
                 </p>
               </div>
               <div>
-                <span className="text-neutral-500">Total Encaissé</span>
+                <span className="text-neutral-500">{t('label_total_collected')}</span>
                 <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                   {formatMoney(selectedStudent.synthese.total_paye)}
                 </p>
               </div>
               <div>
-                <span className="text-neutral-500">Solde Restant</span>
+                <span className="text-neutral-500">{t('label_remaining_balance')}</span>
                 <p className="text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5">
                   {formatMoney(selectedStudent.synthese.reste_a_payer)}
                 </p>
@@ -941,10 +941,10 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
             {/* Échéanciers & Tranches (Snapshot financier) */}
             <div>
               <h4 className="font-semibold text-xs uppercase tracking-wider text-neutral-500 mb-3">
-                Échéanciers & Tranches
+                {t('section_schedules_tranches')}
               </h4>
               {selectedStudent.etudiant.echeanciers?.length === 0 ? (
-                <p className="text-xs text-neutral-400 italic">Aucun échéancier rattaché.</p>
+                <p className="text-xs text-neutral-400 italic">{t('no_schedule_attached')}</p>
               ) : (
                 <div className="space-y-3">
                   {selectedStudent.etudiant.echeanciers.map((ech) => (
@@ -953,7 +953,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                       className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs space-y-2 bg-neutral-50/50 dark:bg-neutral-900/30"
                     >
                       <div className="flex items-center justify-between font-semibold">
-                        <span>{ech.frais_scolarite?.libelle || 'Frais de scolarité (Instantané)'}</span>
+                        <span>{ech.frais_scolarite?.libelle || t('fee_preset_tuition')}</span>
                         <span className="font-mono">{formatMoney(ech.montant_total)}</span>
                       </div>
                       <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
@@ -962,9 +962,9 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                             key={e.id}
                             className="py-2 flex items-center justify-between text-[11px]"
                           >
-                            <span>Échéance : {e.date_limite || 'Non définie'}</span>
+                            <span>{t('due_label')} {e.date_limite || '-'}</span>
                             <span className="font-semibold text-neutral-700 dark:text-neutral-300">
-                              {formatMoney(e.montant)} (Payé : {formatMoney(e.montant_paye)})
+                              {formatMoney(e.montant)} ({t('paid_colon')} {formatMoney(e.montant_paye)})
                             </span>
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${e.statut === 'Payé'
@@ -974,7 +974,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                                   : 'bg-neutral-500/10 text-neutral-400'
                                 }`}
                             >
-                              {e.statut}
+                              {e.statut === 'Payé' ? t('status_paye') : e.statut === 'En retard' ? t('status_en_retard') : t('status_en_attente')}
                             </span>
                           </div>
                         ))}
@@ -991,7 +991,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                 onClick={() => setShowDetailModal(false)}
                 className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 text-xs font-semibold cursor-pointer"
               >
-                Fermer
+                {t('close')}
               </button>
             </div>
           </div>
@@ -1007,7 +1007,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
             <div className="flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-neutral-800">
               <h3 className="font-bold text-base text-neutral-900 dark:text-white flex items-center gap-2">
                 <Edit2 className="w-4 h-4" />
-                Modifier l'étudiant
+                {t('modal_edit_student_title')}
               </h3>
               <button
                 type="button"
@@ -1022,7 +1022,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Nom *
+                    {t('label_last_name')}
                   </label>
                   <input
                     type="text"
@@ -1034,7 +1034,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                 </div>
                 <div>
                   <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Prénom *
+                    {t('label_first_name')}
                   </label>
                   <input
                     type="text"
@@ -1061,7 +1061,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                 </div>
                 <div>
                   <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Téléphone
+                    {t('label_phone')}
                   </label>
                   <input
                     type="tel"
@@ -1075,14 +1075,14 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Formation
+                    {t('col_formation')}
                   </label>
                   <select
                     value={editFormData.formation_id}
                     onChange={(e) => handleEditFormationChange(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white focus:outline-none"
                   >
-                    <option value="">Conserver ancienne filière</option>
+                    <option value="">{t('keep_old_formation')}</option>
                     {availableFormations.map((f) => (
                       <option key={f.id} value={f.id}>
                         {f.nom}
@@ -1093,14 +1093,14 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
 
                 <div>
                   <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Niveau
+                    {t('col_level')}
                   </label>
                   <select
                     value={editFormData.niveau_id}
                     onChange={(e) => setEditFormData({ ...editFormData, niveau_id: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white focus:outline-none"
                   >
-                    <option value="">Sélectionner niveau...</option>
+                    <option value="">{t('select_level_ph')}</option>
                     {editNiveauxList.map((n) => (
                       <option key={n.id} value={n.id}>
                         {n.nom}
@@ -1111,7 +1111,7 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
 
                 <div>
                   <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Année scolaire
+                    {t('label_school_year')}
                   </label>
                   <input
                     type="text"
@@ -1128,14 +1128,14 @@ export default function StudentsManagement({ initialOpenModal = false, onNavigat
                   onClick={() => setShowEditModal(false)}
                   className="px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900 cursor-pointer"
                 >
-                  Annuler
+                  {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
                   className="px-5 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-semibold cursor-pointer disabled:opacity-50"
                 >
-                  {submitting ? 'Enregistrement...' : 'Mettre à jour'}
+                  {submitting ? t('saving') : t('update_btn')}
                 </button>
               </div>
             </form>

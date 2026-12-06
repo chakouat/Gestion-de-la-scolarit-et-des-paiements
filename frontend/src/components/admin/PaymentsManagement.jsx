@@ -15,6 +15,7 @@ import {
   Calendar,
 } from 'lucide-react'
 import OfficialReceiptDocument from '../common/OfficialReceiptDocument'
+import StudentAutocomplete from '../common/StudentAutocomplete'
 
 export default function PaymentsManagement({ preselectedInstallment, onClearPreselected, initialOpenModal = false }) {
   const { t } = useLanguage()
@@ -162,7 +163,7 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
       const res = await axios.post('/api/admin/payments', formData, authHeader)
       if (res.data?.status === 'success') {
         setShowAddModal(false)
-        toast.success('Paiement enregistré avec succès')
+        toast.success(t('msg_payment_recorded'))
         fetchPayments(1)
         // Afficher directement le reçu généré
         setSelectedReceipt({
@@ -194,7 +195,7 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
         <div>
           <h2 className="text-lg font-bold text-neutral-900 dark:text-white">{t('nav_payments')}</h2>
           <p className="text-xs text-neutral-500 mt-0.5">
-            Historique des encaissements, génération des reçus officiels et vérifications comptables ({pagination.total} transactions)
+            {t('payments_sub')} ({pagination.total} {t('transactions_label')})
           </p>
         </div>
 
@@ -228,7 +229,7 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher par référence, nom de l'étudiant ou matricule..."
+            placeholder={t('search_payments_ph')}
             className="w-full pl-10 pr-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-900 dark:text-white focus:outline-none"
           />
         </div>
@@ -239,11 +240,11 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
             onChange={(e) => setModeFilter(e.target.value)}
             className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-700 dark:text-neutral-300 focus:outline-none cursor-pointer"
           >
-            <option value="">Tous les modes</option>
-            <option value="virement">Virement bancaire</option>
-            <option value="cheque">Chèque</option>
-            <option value="especes">Espèces</option>
-            <option value="en_ligne">En ligne</option>
+            <option value="">{t('all_modes')}</option>
+            <option value="virement">{t('mode_virement')}</option>
+            <option value="cheque">{t('mode_cheque')}</option>
+            <option value="especes">{t('mode_especes')}</option>
+            <option value="en_ligne">{t('mode_en_ligne')}</option>
           </select>
         </div>
       </div>
@@ -254,27 +255,27 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 text-neutral-500 font-medium">
-                <th className="py-3 px-4">Réf. Transaction</th>
-                <th className="py-3 px-4">Étudiant</th>
-                <th className="py-3 px-4">Frais Rattaché</th>
-                <th className="py-3 px-4">Mode</th>
-                <th className="py-3 px-4">Date de Paiement</th>
-                <th className="py-3 px-4 text-right">Montant Encaissé</th>
-                <th className="py-3 px-4 text-center">N° Reçu</th>
-                <th className="py-3 px-4 text-right">Action</th>
+                <th className="py-3 px-4">{t('col_tx_ref')}</th>
+                <th className="py-3 px-4">{t('col_student')}</th>
+                <th className="py-3 px-4">{t('col_attached_fee')}</th>
+                <th className="py-3 px-4">{t('col_mode')}</th>
+                <th className="py-3 px-4">{t('col_payment_date')}</th>
+                <th className="py-3 px-4 text-right">{t('col_collected_amount')}</th>
+                <th className="py-3 px-4 text-center">{t('col_receipt_num')}</th>
+                <th className="py-3 px-4 text-right">{t('col_actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100 dark:divide-neutral-900">
               {loading ? (
                 <tr>
                   <td colSpan="8" className="text-center py-10 text-neutral-500">
-                    Chargement des paiements...
+                    {t('loading_payments')}
                   </td>
                 </tr>
               ) : payments.length === 0 ? (
                 <tr>
                   <td colSpan="8" className="text-center py-10 text-neutral-500">
-                    Aucun paiement enregistré pour l'instant.
+                    {t('no_payment_recorded')}
                   </td>
                 </tr>
               ) : (
@@ -354,7 +355,7 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
           <div className="w-full max-w-lg rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-900">
               <h3 className="font-bold text-base text-neutral-900 dark:text-white">
-                Enregistrement d'un encaissement
+                {t('modal_add_payment_title')}
               </h3>
               <button
                 type="button"
@@ -373,38 +374,32 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
                 </div>
               )}
 
-              {/* Sélection Étudiant */}
+              {/* Sélection Étudiant (Auto-select avec recherche, trié par date de création décroissante) */}
               <div>
                 <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                  1. Étudiant concerné *
+                  {t('pay_step_1_student')}
                 </label>
-                <select
-                  required
+                <StudentAutocomplete
+                  students={studentsList}
                   value={formData.etudiant_id}
-                  onChange={(e) => handleStudentChange(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white focus:outline-none"
-                >
-                  <option value="">Sélectionner un étudiant...</option>
-                  {studentsList.map((st) => (
-                    <option key={st.id} value={st.id}>
-                      {st.nom_complet} ({st.numero_etudiant})
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => handleStudentChange(id)}
+                  placeholder={t('ph_search_student_auto')}
+                  required
+                />
               </div>
 
               {/* Sélection Échéance */}
               <div>
                 <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                  2. Échéance / Tranche à solder *
+                  {t('pay_step_2_installment')}
                 </label>
                 {loadingInstallments ? (
-                  <p className="text-neutral-400 py-2">Recherche des échéances de l'étudiant...</p>
+                  <p className="text-neutral-400 py-2">{t('searching_installments')}</p>
                 ) : studentInstallments.length === 0 ? (
                   <p className="text-neutral-400 py-1 italic">
                     {formData.etudiant_id
-                      ? 'Aucune échéance impayée pour cet étudiant.'
-                      : 'Veuillez d\'abord sélectionner un étudiant.'}
+                      ? t('no_unpaid_installment')
+                      : t('select_student_first')}
                   </p>
                 ) : (
                   <select
@@ -413,10 +408,10 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
                     onChange={(e) => handleInstallmentChange(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white focus:outline-none"
                   >
-                    <option value="">Sélectionner l'échéance à régler...</option>
+                    <option value="">{t('select_installment_ph')}</option>
                     {studentInstallments.map((e) => (
                       <option key={e.id} value={e.id}>
-                        {e.frais_libelle} - Limite : {e.date_limite} | Reste dû : {formatMoney(e.reste_a_payer)}
+                        {e.frais_libelle} - {e.date_limite} | {formatMoney(e.reste_a_payer)}
                       </option>
                     ))}
                   </select>
@@ -427,10 +422,10 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block font-semibold text-neutral-700 dark:text-neutral-300">
-                      3. Montant à verser (MAD) *
+                      {t('pay_step_3_amount')}
                     </label>
                     <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                      Règlement intégral
+                      {t('full_settlement_badge')}
                     </span>
                   </div>
                   <input
@@ -440,27 +435,27 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
                     readOnly={Boolean(formData.echeance_id)}
                     value={formData.montant}
                     onChange={(e) => setFormData({ ...formData, montant: e.target.value })}
-                    placeholder="Sélectionnez l'échéance"
+                    placeholder={t('select_installment_short')}
                     className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-800/80 font-bold text-emerald-600 dark:text-emerald-400 focus:outline-none cursor-not-allowed"
                   />
                   <p className="text-[10px] text-neutral-500 mt-1">
-                    Paiement partiel non autorisé. La tranche est réglée en totalité.
+                    {t('no_partial_payment_hint')}
                   </p>
                 </div>
 
                 <div>
                   <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Mode de règlement *
+                    {t('payment_mode_req')}
                   </label>
                   <select
                     value={formData.mode_paiement}
                     onChange={(e) => setFormData({ ...formData, mode_paiement: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white focus:outline-none"
                   >
-                    <option value="virement">Virement bancaire</option>
-                    <option value="cheque">Chèque bancaire</option>
-                    <option value="especes">Espèces / Caisse</option>
-                    <option value="en_ligne">Paiement en ligne</option>
+                    <option value="virement">{t('mode_virement')}</option>
+                    <option value="cheque">{t('mode_cheque_full')}</option>
+                    <option value="especes">{t('mode_especes_full')}</option>
+                    <option value="en_ligne">{t('mode_en_ligne_full')}</option>
                   </select>
                 </div>
               </div>
@@ -468,7 +463,7 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Référence de transaction
+                    {t('tx_reference_label')}
                   </label>
                   <input
                     type="text"
@@ -481,7 +476,7 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
 
                 <div>
                   <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                    Date du règlement
+                    {t('payment_date_label')}
                   </label>
                   <input
                     type="date"
@@ -494,13 +489,13 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
 
               <div>
                 <label className="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                  Note comptable / Commentaire
+                  {t('accounting_note_label')}
                 </label>
                 <input
                   type="text"
                   value={formData.note}
                   onChange={(e) => setFormData({ ...formData, note: e.target.value })}
-                  placeholder="N° de chèque, banque émettrice, observations..."
+                  placeholder={t('ph_accounting_note')}
                   className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white focus:outline-none"
                 />
               </div>
@@ -511,14 +506,14 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
                   onClick={() => setShowAddModal(false)}
                   className="px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 cursor-pointer"
                 >
-                  Annuler
+                  {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
                   className="px-5 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-semibold cursor-pointer disabled:opacity-50"
                 >
-                  {submitting ? 'Validation...' : 'Valider l\'encaissement'}
+                  {submitting ? t('validating') : t('btn_validate_payment')}
                 </button>
               </div>
             </form>
@@ -533,7 +528,7 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
             <div className="no-print flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-900">
               <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
                 <CheckCircle2 className="w-4 h-4" />
-                <span>Encaissement Validé & Reçu Officiel Émis</span>
+                <span>{t('receipt_validated_banner')}</span>
               </div>
               <button
                 type="button"
@@ -556,7 +551,7 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
                 className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
-                <span>Imprimer le reçu</span>
+                <span>{t('btn_print_receipt')}</span>
               </button>
 
               <button
@@ -564,7 +559,7 @@ export default function PaymentsManagement({ preselectedInstallment, onClearPres
                 onClick={() => setShowReceiptModal(false)}
                 className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 text-xs font-semibold cursor-pointer"
               >
-                Fermer
+                {t('close')}
               </button>
             </div>
           </div>

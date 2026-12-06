@@ -8,13 +8,10 @@ import StudentsManagement from '../components/admin/StudentsManagement'
 import FormationsNiveauxManagement from '../components/admin/FormationsNiveauxManagement'
 import FeesManagement from '../components/admin/FeesManagement'
 import SchedulesManagement from '../components/admin/SchedulesManagement'
-import InstallmentsManagement from '../components/admin/InstallmentsManagement'
 import PaymentsManagement from '../components/admin/PaymentsManagement'
 import ReceiptsManagement from '../components/admin/ReceiptsManagement'
 import RemindersManagement from '../components/admin/RemindersManagement'
 import ArchivedStudentsManagement from '../components/admin/ArchivedStudentsManagement'
-import AccountsManagement from '../components/admin/AccountsManagement'
-import ReportsManagement from '../components/admin/ReportsManagement'
 import SettingsManagement from '../components/admin/SettingsManagement'
 import { PanelLeft } from 'lucide-react'
 
@@ -123,12 +120,6 @@ export default function AdminDashboard() {
             />
           )}
 
-          {activeTab === 'installments' && (
-            <InstallmentsManagement
-              onPayInstallment={(installment) => handleNavigate('payments', { openCreateModal: true, installment })}
-            />
-          )}
-
           {activeTab === 'payments' && (
             <PaymentsManagement
               preselectedInstallment={navPayload?.installment}
@@ -146,14 +137,6 @@ export default function AdminDashboard() {
 
           {activeTab === 'archives' && (
             <ArchivedStudentsManagement />
-          )}
-
-          {activeTab === 'accounts' && (
-            <AccountsManagement />
-          )}
-
-          {activeTab === 'reports' && (
-            <ReportsManagement />
           )}
 
           {activeTab === 'settings' && (

@@ -501,12 +501,12 @@ export default function StudentDashboard() {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/40 text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">
-                          <th className="py-3.5 px-4">Tranche / Frais</th>
-                          <th className="py-3.5 px-4">Date limite</th>
-                          <th className="py-3.5 px-4">Montant total</th>
-                          <th className="py-3.5 px-4">Payé</th>
-                          <th className="py-3.5 px-4">Reste à payer</th>
-                          <th className="py-3.5 px-4 text-right">Statut</th>
+                          <th className="py-3.5 px-4">{t('col_tranche')}</th>
+                          <th className="py-3.5 px-4">{t('col_due_date')}</th>
+                          <th className="py-3.5 px-4">{t('col_total_amount')}</th>
+                          <th className="py-3.5 px-4">{t('col_paid_amount')}</th>
+                          <th className="py-3.5 px-4">{t('col_remaining')}</th>
+                          <th className="py-3.5 px-4 text-right">{t('col_status')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-neutral-100 dark:divide-neutral-900 text-xs">
@@ -565,12 +565,12 @@ export default function StudentDashboard() {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/40 text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">
-                          <th className="py-3.5 px-4">N° Reçu</th>
-                          <th className="py-3.5 px-4">Date</th>
-                          <th className="py-3.5 px-4">Mode</th>
-                          <th className="py-3.5 px-4">Montant payé</th>
-                          <th className="py-3.5 px-4">Référence</th>
-                          <th className="py-3.5 px-4 text-right">Actions</th>
+                          <th className="py-3.5 px-4">{t('col_receipt_num')}</th>
+                          <th className="py-3.5 px-4">{t('col_date')}</th>
+                          <th className="py-3.5 px-4">{t('col_mode')}</th>
+                          <th className="py-3.5 px-4">{t('col_amount_paid')}</th>
+                          <th className="py-3.5 px-4">{t('col_reference')}</th>
+                          <th className="py-3.5 px-4 text-right">{t('col_actions')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-neutral-100 dark:divide-neutral-900 text-xs">
@@ -632,7 +632,7 @@ export default function StudentDashboard() {
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                              {rel.canal || 'Relance'}
+                              Relance
                             </span>
                             <span className="text-[11px] font-mono text-neutral-400">
                               {formatDate(rel.date_envoi)}

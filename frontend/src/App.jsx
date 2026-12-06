@@ -4,6 +4,7 @@ import { LanguageProvider, useLanguage } from './context/LanguageContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
 import LoginPage from './pages/LoginPage'
+import LandingPage from './pages/LandingPage'
 import AdminDashboard from './pages/AdminDashboard'
 import StudentDashboard from './pages/StudentDashboard'
 import ActivateAccountPage from './pages/ActivateAccountPage'
@@ -14,6 +15,7 @@ function MainContent() {
 
   // Detection of activation URL
   const [activationToken, setActivationToken] = useState(null)
+  const [showLogin, setShowLogin] = useState(false)
 
   useEffect(() => {
     // 1. Check pathname: /activate/TOKEN
@@ -55,9 +57,12 @@ function MainContent() {
     )
   }
 
-  // 1. Si non authentifié -> Afficher la page de connexion
+  // 1. Si non authentifié -> Afficher d'abord la Landing Page puis la page de connexion
   if (!isAuthenticated) {
-    return <LoginPage />
+    if (showLogin) {
+      return <LoginPage onBackToLanding={() => setShowLogin(false)} />
+    }
+    return <LandingPage onGoToLogin={() => setShowLogin(true)} />
   }
 
   // 2. Si Administrateur -> Tableau de bord Admin

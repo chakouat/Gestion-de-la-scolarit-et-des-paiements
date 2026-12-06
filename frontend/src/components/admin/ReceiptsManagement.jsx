@@ -113,7 +113,7 @@ export default function ReceiptsManagement() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher par numéro de reçu, transaction, étudiant ou matricule..."
+            placeholder={t('search_receipts_ph')}
             className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121214] text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-400"
           />
         </div>
@@ -123,24 +123,24 @@ export default function ReceiptsManagement() {
       <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121214] overflow-hidden shadow-2xs">
         {loading ? (
           <div className="p-12 text-center text-sm text-neutral-500">
-            Chargement des reçus en cours...
+            {t('loading_receipts')}
           </div>
         ) : receipts.length === 0 ? (
           <div className="p-12 text-center text-sm text-neutral-500">
-            Aucun reçu officiel trouvé pour le moment.
+            {t('no_receipt_found')}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm border-collapse">
               <thead>
                 <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 text-neutral-500 dark:text-neutral-400 font-medium">
-                  <th className="py-3 px-4">N° Reçu</th>
-                  <th className="py-3 px-4">Date d'émission</th>
-                  <th className="py-3 px-4">Étudiant</th>
-                  <th className="py-3 px-4">Frais concernés</th>
-                  <th className="py-3 px-4">Montant payé</th>
-                  <th className="py-3 px-4">Mode</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">{t('col_receipt_num')}</th>
+                  <th className="py-3 px-4">{t('col_issue_date')}</th>
+                  <th className="py-3 px-4">{t('col_student')}</th>
+                  <th className="py-3 px-4">{t('col_fees_concerned')}</th>
+                  <th className="py-3 px-4">{t('col_amount_paid')}</th>
+                  <th className="py-3 px-4">{t('col_mode')}</th>
+                  <th className="py-3 px-4 text-right">{t('col_actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800/60">
@@ -243,7 +243,7 @@ export default function ReceiptsManagement() {
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-emerald-500" />
                 <span className="font-semibold text-sm text-neutral-900 dark:text-white">
-                  Reçu de Paiement #{selectedReceipt.numero}
+                  {t('receipt_num_prefix')}{selectedReceipt.numero}
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -253,7 +253,7 @@ export default function ReceiptsManagement() {
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Télécharger PDF</span>
+                  <span>{t('download_pdf')}</span>
                 </button>
                 <button
                   type="button"
@@ -261,7 +261,7 @@ export default function ReceiptsManagement() {
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-medium hover:opacity-90 transition cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  <span>Imprimer</span>
+                  <span>{t('print')}</span>
                 </button>
                 <button
                   type="button"
