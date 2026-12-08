@@ -22,13 +22,10 @@ WORKDIR /var/www
 # Copie du code backend
 COPY . .
 
-# Installation des dépendances PHP (Composer)
-RUN composer install --no-dev --optimize-autoloader --no-interaction
-
 # Droits sur le répertoire storage et bootstrap/cache
 RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache 2>/dev/null || true
 
 EXPOSE 8000
 
-# Lancement (migrations automatiques + écoute sur le port dynamique de l'hébergeur)
-CMD ["sh", "-c", "php artisan config:clear && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8000}"]
+# Commande de démarrage avec le serveur de développement Laravel
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
