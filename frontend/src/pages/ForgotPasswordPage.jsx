@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import HeaderControls from '../components/HeaderControls'
 import { Check } from 'lucide-react'
+import api from '../services/api'
 import appLogo from '../assets/logo.png'
 
 export default function ForgotPasswordPage({ onBackToLogin }) {
@@ -17,11 +18,11 @@ export default function ForgotPasswordPage({ onBackToLogin }) {
     setLoading(true)
 
     try {
-      // Simulation ou appel API de réinitialisation
-      await new Promise((resolve) => setTimeout(resolve, 800))
+      await api.post('/forgot-password', { email })
       setSubmitted(true)
     } catch (err) {
-      setError(t('err_network'))
+      const apiMsg = err.response?.data?.message || err.response?.data?.errors?.email?.[0]
+      setError(apiMsg || t('err_network'))
     } finally {
       setLoading(false)
     }
@@ -30,7 +31,7 @@ export default function ForgotPasswordPage({ onBackToLogin }) {
   return (
     <div className="min-h-screen w-full flex flex-col justify-center items-center relative px-4 py-12 bg-white text-neutral-900 dark:bg-[#0a0a0a] dark:text-neutral-100 transition-colors duration-200">
       {/* Contrôles discrets dans le coin supérieur droit (Langue FR/EN/عر et Mode Clair/Sombre) */}
-      <div className="absolute top-5 right-6 md:top-6 md:right-8 z-30">
+      <div className="absolute top-5 end-6 md:top-6 md:end-8 z-30">
         <HeaderControls />
       </div>
 
@@ -114,7 +115,7 @@ export default function ForgotPasswordPage({ onBackToLogin }) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-2.5 text-center text-sm font-medium text-neutral-900 dark:text-white bg-transparent hover:bg-[#424242] hover:text-neutral-300 dark:hover:bg-[#bcbcbc] dark:hover:text-white rounded-xl transition-colors duration-150 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full py-2.5 px-4 text-center text-sm font-semibold text-white bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 rounded-xl transition-colors duration-150 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm"
                 >
                   {loading ? (
                     <>

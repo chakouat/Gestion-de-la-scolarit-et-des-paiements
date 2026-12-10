@@ -93,8 +93,8 @@ export default function LandingPage({ onGoToLogin }) {
       <div className="relative overflow-hidden">
         <BackgroundPattern variant="top" />
 
-        {/* Navbar flottante centrée */}
-        <header className="sticky top-4 z-40 px-4 sm:px-6 pt-4">
+        {/* Navbar flottante centrée et toujours visible au défilement */}
+        <header className="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-white/85 dark:bg-[#121214]/85 backdrop-blur-md px-6 sm:px-8 py-3.5 flex items-center justify-between shadow-sm">
             <button
               type="button"
@@ -152,7 +152,7 @@ export default function LandingPage({ onGoToLogin }) {
         </header>
 
         {/* Section Hero */}
-        <section className="relative z-10 flex flex-col items-center justify-center px-6 pt-20 pb-24 sm:pt-28 sm:pb-32 text-center">
+        <section className="relative z-10 flex flex-col items-center justify-center px-6 pt-36 pb-24 sm:pt-44 sm:pb-32 text-center">
           <div className="max-w-3xl mx-auto">
             <button
               type="button"

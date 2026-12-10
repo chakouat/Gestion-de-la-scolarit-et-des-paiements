@@ -41,7 +41,7 @@ export default function HeaderControls() {
         </button>
 
         {langMenuOpen && (
-          <div className="absolute right-0 mt-2 w-24 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] shadow-lg py-1.5 px-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+          <div className="absolute end-0 mt-2 w-24 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] shadow-lg py-1.5 px-1 z-50 animate-in fade-in zoom-in-95 duration-100">
             <div className="flex flex-col">
               {languages.map((lang) => {
                 const isSelected = language === lang.code
@@ -53,7 +53,7 @@ export default function HeaderControls() {
                       setLanguage(lang.code)
                       setLangMenuOpen(false)
                     }}
-                    className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                    className={`w-full text-start px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
                       isSelected
                         ? 'text-neutral-400 dark:text-neutral-500 font-semibold'
                         : 'text-neutral-900 dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900'

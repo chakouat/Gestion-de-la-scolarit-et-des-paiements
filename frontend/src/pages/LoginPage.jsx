@@ -30,8 +30,14 @@ export default function LoginPage({ onBackToLanding }) {
     try {
       await login(email, password)
     } catch (err) {
-      if (err.response?.status === 401 || err.response?.status === 422 || err.response?.data?.errors?.email) {
+      const emailErr = err.response?.data?.errors?.email?.[0]
+      const isGenericInvalid =
+        !emailErr || emailErr.toLowerCase().includes('identifiants invalides')
+
+      if (err.response?.status === 401 || (err.response?.status === 422 && isGenericInvalid)) {
         setError(t('invalid_credentials'))
+      } else if (emailErr) {
+        setError(emailErr)
       } else if (err.response?.data?.message) {
         setError(err.response.data.message)
       } else {
@@ -49,7 +55,7 @@ export default function LoginPage({ onBackToLanding }) {
         <button
           type="button"
           onClick={onBackToLanding}
-          className="absolute top-5 left-6 md:top-6 md:left-8 z-30 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition cursor-pointer"
+          className="absolute top-5 start-6 md:top-6 md:start-8 z-30 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>{t('back_home')}</span>
@@ -57,7 +63,7 @@ export default function LoginPage({ onBackToLanding }) {
       )}
 
       {/* Contrôles discrets dans le coin supérieur droit (Langue FR/EN/عر et Mode Clair/Sombre) */}
-      <div className="absolute top-5 right-6 md:top-6 md:right-8 z-30">
+      <div className="absolute top-5 end-6 md:top-6 md:end-8 z-30">
         <HeaderControls />
       </div>
 

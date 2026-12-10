@@ -3,10 +3,15 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ResetPasswordMail;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
@@ -32,8 +37,11 @@ class AuthController extends Controller
 
         // Vérification de l'activation du compte
         if ($user->is_active === false) {
+            $msg = ($user->etudiant?->statut === 'archive')
+                ? 'Ce compte étudiant est archivé ou désactivé. Veuillez contacter l\'administration.'
+                : 'Votre compte n\'a pas encore été activé. Veuillez utiliser le lien d\'activation reçu par e-mail.';
             throw ValidationException::withMessages([
-                'email' => ['Votre compte n\'a pas encore été activé. Veuillez utiliser le lien d\'activation reçu par e-mail.'],
+                'email' => [$msg],
             ]);
         }
 
@@ -221,5 +229,141 @@ class AuthController extends Controller
                 'etudiant' => $user->etudiant,
             ],
         ]);
+    }
+
+    /**
+     * Envoi du lien de réinitialisation de mot de passe par e-mail (SMTP)
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        $email = strtolower(trim($request->email));
+        $user = User::where('email', $email)->first();
+
+        if ($user) {
+            $token = Str::random(64);
+
+            DB::table('password_reset_tokens')->updateOrInsert(
+                ['email' => $user->email],
+                [
+                    'token' => Hash::make($token),
+                    'created_at' => now(),
+                ]
+            );
+
+            $frontendUrl = rtrim(config('app.frontend_url', 'http://localhost:5173'), '/');
+            $resetUrl = $frontendUrl . '/?reset_token=' . urlencode($token) . '&email=' . urlencode($user->email);
+
+            try {
+                Mail::to($user->email)->send(new ResetPasswordMail($user, $resetUrl));
+            } catch (\Throwable $e) {
+                Log::error("Échec envoi email réinitialisation pour {$user->email}: " . $e->getMessage());
+
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Impossible d\'envoyer l\'e-mail pour le moment. Vérifiez la configuration SMTP.',
+                ], 500);
+            }
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Si cette adresse est associée à un compte, un e-mail de réinitialisation a été envoyé.',
+        ]);
+    }
+
+    /**
+     * Vérification d'un jeton de réinitialisation de mot de passe
+     */
+    public function verifyResetToken(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'token' => 'required|string',
+        ]);
+
+        $record = $this->findValidResetRecord($request->email, $request->token);
+
+        if (!$record) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Ce lien de réinitialisation est invalide ou a expiré.',
+            ], 422);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Lien de réinitialisation valide.',
+        ]);
+    }
+
+    /**
+     * Réinitialisation effective du mot de passe
+     */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'token' => 'required|string',
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $email = strtolower(trim($request->email));
+        $record = $this->findValidResetRecord($email, $request->token);
+
+        if (!$record) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Ce lien de réinitialisation est invalide ou a expiré.',
+            ], 422);
+        }
+
+        $user = User::where('email', $email)->first();
+
+        if (!$user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Aucun compte associé à cette adresse e-mail.',
+            ], 404);
+        }
+
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Votre mot de passe a été réinitialisé avec succès.',
+        ]);
+    }
+
+    /**
+     * Vérifie qu'un token de réinitialisation existe, correspond et date de moins de 60 minutes.
+     */
+    private function findValidResetRecord(string $email, string $token): ?object
+    {
+        $normalizedEmail = strtolower(trim($email));
+        $record = DB::table('password_reset_tokens')
+            ->where('email', $normalizedEmail)
+            ->first();
+
+        if (!$record || !$record->created_at) {
+            return null;
+        }
+
+        if (now()->diffInMinutes($record->created_at) > 60) {
+            return null;
+        }
+
+        if (!Hash::check($token, $record->token)) {
+            return null;
+        }
+
+        return $record;
     }
 }

@@ -8,16 +8,28 @@ import LandingPage from './pages/LandingPage'
 import AdminDashboard from './pages/AdminDashboard'
 import StudentDashboard from './pages/StudentDashboard'
 import ActivateAccountPage from './pages/ActivateAccountPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 
 function MainContent() {
   const { user, loading, isAuthenticated, isAdmin, isStudent } = useAuth()
   const { t } = useLanguage()
 
-  // Detection of activation URL
+  // Detection of activation URL or password reset URL
   const [activationToken, setActivationToken] = useState(null)
+  const [resetParams, setResetParams] = useState(null)
   const [showLogin, setShowLogin] = useState(false)
 
   useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search)
+
+    // 0. Check password reset query params: ?reset_token=...&email=...
+    const resetToken = searchParams.get('reset_token')
+    const resetEmail = searchParams.get('email')
+    if (resetToken && resetEmail) {
+      setResetParams({ token: resetToken, email: resetEmail })
+      return
+    }
+
     // 1. Check pathname: /activate/TOKEN
     const pathname = window.location.pathname
     if (pathname.includes('/activate/')) {
@@ -29,7 +41,6 @@ function MainContent() {
     }
 
     // 2. Check query params: ?token=TOKEN or ?activation_token=TOKEN
-    const searchParams = new URLSearchParams(window.location.search)
     const queryToken = searchParams.get('activation_token') || searchParams.get('token')
     if (queryToken && (pathname.includes('activate') || searchParams.has('activation_token'))) {
       setActivationToken(queryToken)
@@ -42,6 +53,21 @@ function MainContent() {
       setActivationToken(hash.replace('#activate/', ''))
     }
   }, [])
+
+  // If on password reset screen
+  if (resetParams) {
+    return (
+      <ResetPasswordPage
+        token={resetParams.token}
+        email={resetParams.email}
+        onBackToLogin={() => {
+          window.history.replaceState({}, '', window.location.pathname)
+          setResetParams(null)
+          setShowLogin(true)
+        }}
+      />
+    )
+  }
 
   // If on activation screen
   if (activationToken) {
