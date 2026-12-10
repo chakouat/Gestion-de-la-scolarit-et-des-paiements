@@ -43,6 +43,16 @@ export function AuthProvider({ children }) {
     return loggedUser
   }
 
+  const autoLogin = async (magicToken) => {
+    const response = await api.post('/auto-login', { token: magicToken })
+    const { access_token, user: loggedUser } = response.data
+
+    localStorage.setItem('zen_token', access_token)
+    setToken(access_token)
+    setUser(loggedUser)
+    return loggedUser
+  }
+
   const updateUser = (updatedUser) => {
     setUser(updatedUser)
   }
@@ -69,6 +79,7 @@ export function AuthProvider({ children }) {
         isAdmin: user?.role === 'administrateur',
         isStudent: user?.role === 'etudiant',
         login,
+        autoLogin,
         logout,
         updateUser,
       }}

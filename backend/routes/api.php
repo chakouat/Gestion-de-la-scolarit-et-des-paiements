@@ -27,6 +27,7 @@ Route::get('/status', function () {
 });
 
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/auto-login', [AuthController::class, 'autoLogin']);
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/verify-reset-token', [AuthController::class, 'verifyResetToken']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);

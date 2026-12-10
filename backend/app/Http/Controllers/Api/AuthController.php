@@ -67,6 +67,61 @@ class AuthController extends Controller
     }
 
     /**
+     * Connexion directe à usage unique via le lien reçu par e-mail (Magic Link)
+     */
+    public function autoLogin(Request $request): JsonResponse
+    {
+        $request->validate([
+            'token' => 'required|string',
+        ]);
+
+        $user = User::with('etudiant')
+            ->where('activation_token', $request->token)
+            ->where('activation_expires_at', '>', now())
+            ->first();
+
+        if (!$user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Ce lien de connexion directe est invalide, expiré ou a déjà été utilisé.',
+            ], 422);
+        }
+
+        if ($user->is_active === false) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Ce compte est archivé ou désactivé. Veuillez contacter l\'administration.',
+            ], 422);
+        }
+
+        // Invalidation du jeton à usage unique
+        $user->update([
+            'activation_token' => null,
+            'activation_expires_at' => null,
+            'email_verified_at' => $user->email_verified_at ?? now(),
+        ]);
+
+        $token = $user->createToken('zen_auth_token')->plainTextToken;
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Connexion directe réussie.',
+            'access_token' => $token,
+            'token_type' => 'Bearer',
+            'user' => [
+                'id' => $user->id,
+                'nom' => $user->nom,
+                'prenom' => $user->prenom,
+                'nom_complet' => $user->nom_complet,
+                'email' => $user->email,
+                'role' => $user->role,
+                'is_active' => (bool) $user->is_active,
+                'etudiant' => $user->etudiant,
+            ],
+        ]);
+    }
+
+    /**
      * Récupération du profil de l'utilisateur connecté
      */
     public function me(Request $request): JsonResponse

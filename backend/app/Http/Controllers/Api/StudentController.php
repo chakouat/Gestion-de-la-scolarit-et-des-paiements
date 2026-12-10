@@ -230,7 +230,8 @@ class StudentController extends Controller
             ]);
 
             // 5. Envoi automatique de l'email de bienvenue avec les identifiants
-            $frontendUrl = config('app.frontend_url', 'http://localhost:5173');
+            $frontendUrl = rtrim(config('app.frontend_url', 'http://localhost:5173'), '/');
+            $loginUrl = $frontendUrl . '/?auto_login=' . urlencode($activationToken) . '&email=' . urlencode($user->email);
             $emailSent = false;
             $emailError = null;
             try {
@@ -238,7 +239,7 @@ class StudentController extends Controller
                     $user,
                     $etudiant,
                     $tempPassword,
-                    $frontendUrl
+                    $loginUrl
                 ));
                 $emailSent = true;
             } catch (\Throwable $e) {

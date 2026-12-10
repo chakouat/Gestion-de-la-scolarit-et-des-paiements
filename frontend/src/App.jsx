@@ -11,13 +11,15 @@ import ActivateAccountPage from './pages/ActivateAccountPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 
 function MainContent() {
-  const { user, loading, isAuthenticated, isAdmin, isStudent } = useAuth()
+  const { user, loading, isAuthenticated, isAdmin, isStudent, autoLogin } = useAuth()
   const { t } = useLanguage()
 
   // Detection of activation URL or password reset URL
   const [activationToken, setActivationToken] = useState(null)
   const [resetParams, setResetParams] = useState(null)
   const [showLogin, setShowLogin] = useState(false)
+  const [prefillEmail, setPrefillEmail] = useState('')
+  const [autoLoggingIn, setAutoLoggingIn] = useState(false)
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search)
@@ -27,6 +29,33 @@ function MainContent() {
     const resetEmail = searchParams.get('email')
     if (resetToken && resetEmail) {
       setResetParams({ token: resetToken, email: resetEmail })
+      return
+    }
+
+    // 0a. One-time Magic Link auto-login from welcome email: ?auto_login=TOKEN&email=...
+    const autoLoginToken = searchParams.get('auto_login')
+    if (autoLoginToken) {
+      const emailParam = searchParams.get('email') || ''
+      setAutoLoggingIn(true)
+      autoLogin(autoLoginToken)
+        .catch(() => {
+          if (emailParam) setPrefillEmail(emailParam)
+          setShowLogin(true)
+        })
+        .finally(() => {
+          window.history.replaceState({}, '', window.location.pathname)
+          setAutoLoggingIn(false)
+        })
+      return
+    }
+
+    // 0b. Direct link to login page from email: ?login=1&email=...
+    if (searchParams.get('login') === '1' || window.location.pathname === '/login') {
+      setShowLogin(true)
+      const emailParam = searchParams.get('email')
+      if (emailParam) {
+        setPrefillEmail(emailParam)
+      }
       return
     }
 
@@ -74,7 +103,7 @@ function MainContent() {
     return <ActivateAccountPage token={activationToken} />
   }
 
-  if (loading) {
+  if (loading || autoLoggingIn) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-black text-neutral-100 gap-3">
         <div className="w-8 h-8 rounded-full border-2 border-white border-t-transparent animate-spin" />
@@ -86,7 +115,7 @@ function MainContent() {
   // 1. Si non authentifié -> Afficher d'abord la Landing Page puis la page de connexion
   if (!isAuthenticated) {
     if (showLogin) {
-      return <LoginPage onBackToLanding={() => setShowLogin(false)} />
+      return <LoginPage initialEmail={prefillEmail} onBackToLanding={() => setShowLogin(false)} />
     }
     return <LandingPage onGoToLogin={() => setShowLogin(true)} />
   }

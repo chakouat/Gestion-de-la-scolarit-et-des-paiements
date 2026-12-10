@@ -6,10 +6,10 @@ import ForgotPasswordPage from './ForgotPasswordPage'
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import appLogo from '../assets/logo.png'
 
-export default function LoginPage({ onBackToLanding }) {
+export default function LoginPage({ onBackToLanding, initialEmail = '' }) {
   const { login } = useAuth()
   const { t, isRTL } = useLanguage()
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(initialEmail)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)

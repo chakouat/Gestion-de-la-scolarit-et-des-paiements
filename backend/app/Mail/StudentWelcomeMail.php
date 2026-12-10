@@ -27,7 +27,8 @@ class StudentWelcomeMail extends Mailable
         $this->user = $user;
         $this->etudiant = $etudiant;
         $this->tempPassword = $tempPassword;
-        $this->loginUrl = $loginUrl ?? config('app.frontend_url', 'http://localhost:5173');
+        $defaultLoginUrl = rtrim(config('app.frontend_url', 'http://localhost:5173'), '/') . '/?login=1&email=' . urlencode($user->email);
+        $this->loginUrl = $loginUrl ?? $defaultLoginUrl;
     }
 
     /**
